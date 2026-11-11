@@ -1,0 +1,19 @@
+{
+  "rewrites": [
+    {
+      "source": "/:kind(invite|c|r|s)/:code",
+      "destination": "/404.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    }
+  ]
+}

@@ -40,13 +40,14 @@
     </div>
   </main>
   <script>
-    // GitHub Pages has no dynamic routes, so every shared link lands here.
+    // Every shared link (/invite, /c, /r, /s) is served this page.
     // Only codes matching the app's exact alphabet are ever shown or linked.
     (function () {
       var routes = {
         invite: { re: /^GILI-[A-HJ-NP-Z2-9]{6}$/, scheme: "invite", title: "הוזמנת ל-2Act", lead: "חברה שלחה לך קוד הצטרפות.", open: "הצטרפות באפליקציה" },
         c: { re: /^CINV-[A-HJ-NP-Z2-9]{6}$/, scheme: "c", title: "הוזמנת לאתגר ב-2Act", lead: "חברה מזמינה אותך לעשות אתגר ביחד.", open: "הצטרפות לאתגר" },
-        r: { re: /^RCP-[A-HJ-NP-Z2-9]{6}$/, scheme: "r", title: "שיתפו איתך מתכון", lead: "המתכון מחכה לך ב-2Act.", open: "פתיחה באפליקציה" }
+        r: { re: /^RCP-[A-HJ-NP-Z2-9]{6}$/, scheme: "r", title: "שיתפו איתך מתכון", lead: "המתכון מחכה לך ב-2Act.", open: "פתיחה באפליקציה" },
+        s: { re: /^STEP-[A-HJ-NP-Z2-9]{6}$/, scheme: "sgroup", title: "הוזמנת לקבוצת צעדים ב-2Act", lead: "חברה מזמינה אותך לצעוד איתה ולראות מי מובילה.", open: "הצטרפות לקבוצה" }
       };
       var parts = location.pathname.split("/").filter(Boolean);
       var route = parts.length === 2 ? routes[parts[0]] : null;

@@ -2,11 +2,22 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["GF34ZXYPDN.com.act2app.mobile"],
+        "appIDs": [
+          "GF34ZXYPDN.com.act2app.mobile"
+        ],
         "components": [
-          { "/": "/invite/*" },
-          { "/": "/c/*" },
-          { "/": "/r/*" }
+          {
+            "/": "/invite/*"
+          },
+          {
+            "/": "/c/*"
+          },
+          {
+            "/": "/r/*"
+          },
+          {
+            "/": "/s/*"
+          }
         ]
       }
     ]
