@@ -3,6 +3,10 @@
     {
       "source": "/:kind(invite|c|r|s)/:code",
       "destination": "/404.html"
+    },
+    {
+      "source": "/o/:slug",
+      "destination": "/challenge/index.html"
     }
   ],
   "headers": [

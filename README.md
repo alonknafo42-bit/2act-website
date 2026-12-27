@@ -19,6 +19,25 @@ website/
 
 Image sources: App Store 1.2.0 material (`~/Downloads/1-תמונות-לחנות-6.9-אינץ`, `~/Desktop/app-store-1.2.0`), the app icon from `assets/icon.png`, and Apple's Hebrew "Download on the App Store" badge (unchanged, as Apple requires).
 
+## Open running challenge (`/challenge`)
+
+```
+challenge/index.html         landing page, also served at /o/<slug> (vercel.json rewrite)
+challenge/terms/index.html   challenge rules. DRAFT, needs legal review before publishing
+assets/css/challenge.css     styles for both pages, loaded after site.css
+assets/js/challenge.js       settings object (names, dates, prizes, store link) + countdown,
+                             store button, Android notice, measurement hooks
+```
+
+- Everything that may change is in the `CONFIG` object at the top of `challenge.js`. A value in
+  `[square brackets]` is a placeholder: while any remains, the page shows a "draft" bar.
+- Both pages use root-absolute paths (like `404.html`), so preview them from the site root.
+- `/o/*` is listed in `.well-known/apple-app-site-association`, so the installed app opens these
+  links itself. The store button copies `https://2act-app.com/o/<slug>` to the clipboard first.
+- No analytics library is loaded. Events go to `window.ocTrack(name, props)` if defined, and to a
+  `oc:track` DOM event.
+- Bump `?v=` on `challenge.css` / `challenge.js` after changing either file.
+
 ## Preview locally
 
 ```bash

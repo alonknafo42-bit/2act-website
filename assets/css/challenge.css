@@ -1,0 +1,328 @@
+/* Open running challenge pages (/challenge, /challenge/terms).
+   Loaded after site.css and built only from its tokens: sage brand, one clay
+   accent (the main button), warm cream ground, Heebo. Phone first, logical
+   properties throughout. */
+
+.oc [hidden] { display: none !important; }
+.oc { overflow-x: clip; }
+
+/* ---------- Draft bar (only while placeholders remain) ---------- */
+.oc-draft { display: none; }
+.draft .oc-draft {
+  display: block;
+  margin: 0;
+  padding: 8px var(--gutter);
+  background: var(--clay-600);
+  color: var(--cream);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* ---------- Main button: the page's one clay accent ---------- */
+.oc-cta {
+  background: var(--clay-600);
+  box-shadow: 0 12px 24px -12px rgba(140, 80, 57, 0.75), inset 0 1px 0 rgba(248, 246, 242, 0.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.oc-cta:hover { background: #7A4531; }
+.oc-cta.btn-lg {
+  width: 100%;
+  min-height: 58px;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: 18px;
+}
+.oc-cta-sm { display: none; }
+
+.oc-cta-block { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.oc-cta-note { font-size: 15px; color: var(--ink-2); text-align: center; }
+.oc-android {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--sage-50);
+  color: var(--sage-800);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Opening ---------- */
+.oc-hero { padding-block: 28px 56px; }
+.oc-hero .wrap { gap: 40px; }
+.oc-hero .hero-copy { gap: 18px; }
+.oc-hero h1 { font-size: clamp(40px, 11.5vw, 68px); }
+.oc-name { color: var(--sage-800); font-weight: 700; }
+
+.oc-prize-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--sage-50);
+  color: var(--sage-800);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.oc-prize-line svg { width: 22px; height: 22px; flex: none; margin-block-start: 1px; color: var(--sage-600); }
+
+.oc-clock { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.oc-status { font-weight: 700; color: var(--sage-800); font-size: 17px; }
+.oc-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  direction: rtl;
+}
+.oc-countdown > div {
+  display: grid;
+  justify-items: center;
+  padding: 12px 4px 10px;
+  border-radius: 18px;
+  background: var(--pane);
+  box-shadow: var(--shadow-rest);
+}
+.oc-countdown b {
+  font-size: clamp(26px, 8vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--sage-900);
+  direction: ltr;
+}
+.oc-countdown span { font-size: 13px; color: var(--ink-2); }
+
+.oc-hero-visual {
+  position: relative;
+  justify-self: center;
+  width: min(78%, 300px);
+  aspect-ratio: 4 / 5;
+}
+.oc-hero-visual .hero-blob { inset: 6% -8% 4%; }
+.oc-hero-visual .phone {
+  position: absolute;
+  inset-block-start: 0;
+  left: 50%;
+  width: 66%;
+  translate: -50% 0;
+}
+.oc-hero-gia {
+  position: absolute;
+  inset-block-end: -4%;
+  inset-inline-end: -12%;
+  width: 46%;
+  filter: drop-shadow(0 18px 24px rgba(139, 113, 97, 0.28));
+}
+.oc-mock-tag {
+  position: absolute;
+  inset-block-end: 2%;
+  inset-inline-start: -6%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pane);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-rest);
+}
+
+/* ---------- Sections ---------- */
+.oc-section { padding-block: 60px; }
+.oc-section .section-head { margin-block-end: 32px; }
+.oc-tint { background: var(--sage-50); }
+.oc-tint .eyebrow { background: var(--pane); }
+.oc-fine { margin-block-start: 24px; font-size: 15px; color: var(--ink-2); max-width: 62ch; }
+.oc-fine a, .oc-faq a { color: var(--sage-700); font-weight: 600; text-underline-offset: 3px; }
+.oc-inline-cta { margin-block-start: 28px; max-width: 420px; display: grid; gap: 10px; }
+
+/* ---------- Tracks ---------- */
+.oc-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.oc-track {
+  min-width: 0;
+  padding: 18px 14px;
+  border-radius: 24px;
+  background: var(--pane);
+  box-shadow: var(--shadow-rest);
+}
+.oc-track-10 { background: var(--sage-100); }
+.oc-track-tag { font-size: 13px; font-weight: 700; color: var(--sage-600); }
+.oc-track h3 { font-size: clamp(19px, 5.4vw, 28px); line-height: 1.2; color: var(--sage-900); margin-block: 4px 14px; }
+.oc-track dl { margin: 0; display: grid; gap: 14px; }
+.oc-track dt { font-size: 13px; font-weight: 700; color: var(--sage-700); }
+.oc-track dd { margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+
+/* ---------- Steps ---------- */
+.oc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.oc-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.oc-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sage-700);
+  color: var(--cream);
+  font-weight: 800;
+  font-size: 19px;
+}
+.oc-steps h3, .oc-measure h3 { font-size: 20px; color: var(--sage-900); line-height: 1.3; }
+.oc-steps p, .oc-measure p { color: var(--ink-2); margin-block-start: 4px; }
+
+/* ---------- Measuring ---------- */
+.oc-measure { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.oc-measure li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.oc-measure .ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--sage-50);
+  color: var(--sage-700);
+}
+.oc-measure .ico svg { width: 22px; height: 22px; }
+
+/* ---------- Prizes ---------- */
+.oc-prizes { display: grid; gap: 14px; }
+.oc-prize {
+  padding: 24px 22px;
+  border-radius: 28px;
+  background: var(--pane);
+  box-shadow: var(--shadow-rest);
+  display: grid;
+  gap: 10px;
+}
+.oc-prize h3 { font-size: 15px; font-weight: 700; color: var(--sage-600); letter-spacing: 0; }
+.oc-prize-name { font-size: clamp(22px, 6vw, 28px); font-weight: 800; line-height: 1.25; color: var(--sage-900); }
+.oc-prize p:not(.oc-prize-name) { color: var(--ink-2); }
+
+/* ---------- Host and app ---------- */
+.oc-about { display: grid; gap: 28px; }
+.oc-about-item h3 { font-size: 22px; color: var(--sage-900); margin-block-end: 6px; }
+.oc-about-item p { color: var(--ink-2); max-width: 62ch; }
+.oc-shots {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 16px;
+}
+.oc-shots li { min-width: 0; padding-inline: 6%; }
+
+/* ---------- Questions ---------- */
+.oc-faq { display: grid; gap: 10px; max-width: 760px; }
+.oc-faq details {
+  border-radius: 20px;
+  background: var(--pane);
+  box-shadow: 0 1px 0 rgba(139, 113, 97, 0.08);
+}
+.oc-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 18px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--sage-900);
+  border-radius: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+.oc-faq summary::-webkit-details-marker { display: none; }
+.oc-faq summary svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--sage-600);
+  transition: rotate 220ms var(--ease-out);
+}
+.oc-faq details[open] summary svg { rotate: 45deg; }
+.oc-faq details p { padding: 0 18px 18px; color: var(--ink-2); }
+
+/* ---------- Closing card ---------- */
+.oc .final { padding-block: 56px 40px; }
+.oc .final-copy { width: 100%; }
+.oc .final-copy .oc-cta { max-width: 420px; }
+.oc .final-copy .oc-cta-note { text-align: start; }
+.oc .footer { padding-block-end: calc(120px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Sticky bottom button (phones) ---------- */
+.oc-sticky {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 55;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(248, 246, 242, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block-start: 1px solid var(--line);
+  transform: translate3d(0, 110%, 0);
+  visibility: hidden;
+  transition: transform 320ms var(--ease-out), visibility 0s linear 320ms;
+}
+.oc-sticky.is-shown {
+  transform: none;
+  visibility: visible;
+  transition: transform 320ms var(--ease-out), visibility 0s;
+}
+.oc-sticky .oc-cta, .oc-sticky .oc-android { max-width: 520px; margin-inline: auto; display: flex; }
+.oc-sticky .oc-android { display: block; }
+/* Without JavaScript the hero button cannot be observed: keep it shown. */
+html:not(.js) .oc-sticky { transform: none; visibility: visible; }
+
+/* ---------- Terms page ---------- */
+.oc-terms { padding-block: 32px 72px; }
+.oc-terms .wrap { max-width: 760px; }
+.oc-terms h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.15; color: var(--sage-900); }
+.oc-terms .oc-terms-meta { color: var(--ink-2); margin-block-start: 10px; }
+.oc-terms h2 { font-size: 21px; color: var(--sage-900); margin-block: 36px 10px; line-height: 1.3; }
+.oc-terms p, .oc-terms li { color: var(--ink); line-height: 1.7; }
+.oc-terms p + p { margin-block-start: 10px; }
+.oc-terms ul, .oc-terms ol { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.oc-terms a { color: var(--sage-700); font-weight: 600; text-underline-offset: 3px; }
+.oc-terms-note {
+  margin-block: 20px 0;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--clay-50);
+  color: var(--clay-600);
+  font-weight: 600;
+}
+.oc-back { display: inline-block; margin-block-end: 20px; color: var(--sage-700); font-weight: 600; }
+
+/* ---------- Wider screens ---------- */
+@media (min-width: 760px) {
+  .oc-section { padding-block: 88px; }
+  .oc-tracks { gap: 20px; }
+  .oc-track { padding: 32px 28px; border-radius: var(--r-card); }
+  .oc-track dd { font-size: 17px; }
+  .oc-steps { grid-template-columns: 1fr 1fr; gap: 32px 40px; }
+  .oc-measure { grid-template-columns: 1fr 1fr; gap: 32px 40px; }
+  .oc-prizes { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .oc-about { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .oc-shots { grid-template-columns: repeat(4, 1fr); }
+  .oc-shots li { padding-inline: 0; }
+}
+@media (min-width: 900px) {
+  .oc-hero { padding-block: 56px 88px; }
+  .oc-hero-visual { width: min(100%, 380px); }
+  .oc-cta-sm { display: inline-flex; }
+  .oc-sticky { display: none; }
+  .oc .footer { padding-block-end: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-sticky, .oc-sticky.is-shown, .oc-faq summary svg, .oc-cta { transition: none; }
+}
+
+@media print {
+  .oc-sticky, .oc-draft { display: none; }
+}
