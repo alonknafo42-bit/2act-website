@@ -13,15 +13,18 @@
   // dashed outline and a "draft" bar, so it cannot go live unnoticed.
   // ---------------------------------------------------------------------
   var CONFIG = {
-    // PLACEHOLDER: final challenge name (from the host).
-    challengeName: "[שם האתגר]",
+    challengeName: "2027 מתחילה בריצה",
     hostName: "גילי",
     // PLACEHOLDER: two or three sentences about the host, approved by her.
     hostBio: "[שניים או שלושה משפטים על גילי, בניסוח שהיא מאשרת]",
 
-    // PLACEHOLDER: must equal open_challenges.slug on the server.
+    // Must equal open_challenges.slug on the server.
     // Letters, digits and dashes only.
-    slug: "gili-run",
+    slug: "run-jan",
+    // The code a new participant types when the app asks for one. Today the
+    // app accepts the slug itself; replace with the host's short code once
+    // the server holds it (open_challenges.config.entry_codes).
+    entryCode: "RUN-JAN",
     linkBase: "https://2act-app.com/o/",
 
     // Dates carry the Israel winter offset (+02:00) so the countdown is
@@ -54,6 +57,7 @@
 
     text: {
       cta: "אני בפנים",
+      comingSoon: "ייחשף בקרוב",
       ctaAfterClose: "להורדת 2Act",
       countdownBefore: "האתגר נפתח בעוד",
       started: "האתגר התחיל, אפשר להצטרף עד {joinUntil}",
@@ -100,6 +104,7 @@
   // Values the page can show through data-cfg="key".
   var values = {
     challengeName: CONFIG.challengeName,
+    entryCode: CONFIG.entryCode,
     hostName: CONFIG.hostName,
     hostBio: CONFIG.hostBio,
     prize10: CONFIG.prizes.track10Main,
@@ -114,18 +119,28 @@
     joinUntil: shortDate(t.joinClose - DAY),
     finalFrom: shortDate(t.finalOpen),
     endDate: shortDate(t.end - DAY),
-    week1End: shortDate(t.start + 6 * DAY)
+    week1End: shortDate(t.start + 6 * DAY),
+    // The four weeks of the road section, e.g. "1.1 עד 7.1".
+    w1: shortDate(t.start) + " עד " + shortDate(t.start + 6 * DAY),
+    w2: shortDate(t.start + 7 * DAY) + " עד " + shortDate(t.start + 13 * DAY),
+    w3: shortDate(t.start + 14 * DAY) + " עד " + shortDate(t.start + 20 * DAY),
+    w4: shortDate(t.start + 21 * DAY) + " עד " + shortDate(t.end - DAY)
   };
 
   var hasPlaceholder = false;
   document.querySelectorAll("[data-cfg]").forEach(function (el) {
     var value = values[el.getAttribute("data-cfg")];
     if (value == null) return;
-    el.textContent = value;
     if (isPlaceholder(value)) {
+      // Not decided yet. The page says so in its own voice instead of showing
+      // the bracketed note; the "draft" mark still keeps it from going live.
+      el.textContent = CONFIG.text.comingSoon;
       el.classList.add("ph");
       hasPlaceholder = true;
+      var block = el.closest ? el.closest("[data-hide-if-ph]") : null;
+      if (block) block.hidden = true;
     } else {
+      el.textContent = value;
       el.classList.remove("ph");
     }
   });
@@ -255,7 +270,12 @@
 
     if (left > 0) {
       var total = Math.floor(left / 1000);
-      if (units.days) units.days.textContent = String(Math.floor(total / 86400));
+      var days = Math.floor(total / 86400);
+      if (units.days) {
+        units.days.textContent = String(days);
+        var daysLabel = units.days.nextElementSibling;
+        if (daysLabel) daysLabel.textContent = days === 1 ? "יום" : "ימים";
+      }
       if (units.hours) units.hours.textContent = pad(Math.floor((total % 86400) / 3600));
       if (units.minutes) units.minutes.textContent = pad(Math.floor((total % 3600) / 60));
       if (units.seconds) units.seconds.textContent = pad(total % 60);
@@ -289,12 +309,31 @@
   var sticky = document.querySelector("[data-sticky]");
   var heroCta = document.querySelector("[data-hero-cta]");
   if (sticky) {
+    // Every place on the page that already shows the main button.
+    var ownButtons = Array.prototype.slice.call(document.querySelectorAll("[data-hero-cta], [data-own-cta]"));
     if (heroCta && "IntersectionObserver" in window) {
+      var inView = 0;
+      var visible = [];
       new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          sticky.classList.toggle("is-shown", !entry.isIntersecting);
+          var i = visible.indexOf(entry.target);
+          if (entry.isIntersecting && i === -1) visible.push(entry.target);
+          if (!entry.isIntersecting && i !== -1) visible.splice(i, 1);
         });
-      }, { threshold: 0 }).observe(heroCta);
+        inView = visible.length;
+        sticky.classList.toggle("is-shown", inView === 0);
+      }, { threshold: 0 }).observe(ownButtons[0]);
+      // One observer per block keeps the count simple and exact.
+      ownButtons.slice(1).forEach(function (el) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            var i = visible.indexOf(entry.target);
+            if (entry.isIntersecting && i === -1) visible.push(entry.target);
+            if (!entry.isIntersecting && i !== -1) visible.splice(i, 1);
+          });
+          sticky.classList.toggle("is-shown", visible.length === 0);
+        }, { threshold: 0 }).observe(el);
+      });
     } else {
       sticky.classList.add("is-shown");
     }

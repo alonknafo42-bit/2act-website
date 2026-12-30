@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>אתגר ריצה בחינם עם גילי · 2Act</title>
+  <title>2027 מתחילה בריצה · אתגר ריצה בחינם עם גילי · 2Act</title>
   <meta name="description" content="אתגר ריצה של 4 שבועות, בחינם, באפליקציית 2Act: מאפס ל-5 ק״מ או מ-5 ל-10 ק״מ. שלוש ריצות בשבוע שהטלפון מודד, וריצת גמר בסוף.">
   <link rel="canonical" href="https://2act-app.com/challenge">
-  <meta name="theme-color" content="#F8F6F2">
+  <meta name="theme-color" content="#12170F">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="2Act">
   <meta property="og:locale" content="he_IL">
-  <meta property="og:title" content="אתגר ריצה בחינם עם גילי · 2Act">
+  <meta property="og:title" content="2027 מתחילה בריצה · אתגר ריצה בחינם עם גילי">
   <meta property="og:description" content="4 שבועות, שלוש ריצות בשבוע, ריצת גמר בסוף. מאפס ל-5 ק״מ או מ-5 ל-10 ק״מ.">
   <meta property="og:url" content="https://2act-app.com/challenge">
   <meta property="og:image" content="https://2act-app.com/assets/img/og-image.jpg">
@@ -20,12 +20,13 @@
   <!-- Root-absolute paths on purpose: this page is also served at /o/<slug>. -->
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/assets/img/challenge/start-720.webp" imagesrcset="/assets/img/challenge/start-720.webp 720w, /assets/img/challenge/start-1080.webp 1080w" imagesizes="100vw">
   <link rel="preload" href="/assets/fonts/Heebo-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=7">
-  <link rel="stylesheet" href="/assets/css/challenge.css?v=1">
+  <link rel="stylesheet" href="/assets/css/challenge-v4.css?v=3">
   <script>document.documentElement.classList.add("js");</script>
   <script src="/assets/js/site.js?v=7" defer></script>
-  <script src="/assets/js/challenge.js?v=1" defer></script>
+  <script src="/assets/js/challenge.js?v=5" defer></script>
+  <script src="/assets/js/challenge-motion.js?v=3" defer></script>
 </head>
 <body class="oc" data-track-scroll>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -43,221 +44,241 @@
   </svg>
 
   <a class="skip" href="#main">דילוג לתוכן</a>
+  <p class="oc-draft" role="note">טיוטה</p>
 
-  <!-- Shown only while challenge.js still holds placeholder values. -->
-  <p class="oc-draft" role="note">טיוטה: בעמוד נשארו פרטים שעוד לא נקבעו (מסומנים בקו מקווקו). לא לפרסום.</p>
+  <div class="progress" aria-hidden="true"><i data-progress></i></div>
 
   <header class="nav">
-    <div class="wrap">
-      <a class="brand" href="/" aria-label="2Act, לעמוד הבית">
-        <img src="/assets/img/logo-mark.webp" width="34" height="34" alt="">
-        <span class="ltr">2Act</span>
-      </a>
-      <div class="nav-tools">
-        <a class="btn oc-cta oc-cta-sm" data-cta="nav" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
-      </div>
-    </div>
+    <a class="brand" href="/" aria-label="2Act, לעמוד הבית">
+      <img src="/assets/img/logo-mark.webp" width="30" height="30" alt="">
+      <span class="ltr">2Act</span>
+    </a>
+    <a class="nav-cta" data-cta="nav" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
   </header>
 
   <main id="main">
-    <!-- 1. Opening -->
-    <section class="hero oc-hero" aria-labelledby="oc-title">
-      <div class="wrap">
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>אתגר ריצה בחינם · <span data-cfg="startDate">1.1</span> עד <span data-cfg="endDate">28.1</span></span>
-          <h1 id="oc-title">ארבעה שבועות.<span class="tone">קו סיום אחד.</span></h1>
-          <p class="lead"><b class="oc-name" data-cfg="challengeName">[שם האתגר]</b>, אתגר הריצה של <span data-cfg="hostName">גילי</span> ב-<span class="ltr">2Act</span>. שלוש ריצות בשבוע, תוכנית מוכנה, והטלפון מודד. בוחרת מסלול, מאפס ל-5 ק״מ או מ-5 ל-10 ק״מ, ורצה בקצב שלך.</p>
-
-          <p class="oc-prize-line">
-            <svg aria-hidden="true"><use href="#i-trophy"/></svg>
-            <span>פרסים בשני המסלולים: <b data-cfg="prize10">[הפרס של מסלול 10 ק״מ]</b> ו-<b data-cfg="prize5">[הפרס הראשי של מסלול 5 ק״מ]</b>.</span>
-          </p>
-
-          <div class="oc-clock">
-            <p class="oc-status" data-status>האתגר נפתח ב-1.1.2027</p>
-            <div class="oc-countdown" data-countdown hidden role="timer" aria-label="הזמן שנשאר עד פתיחת האתגר">
-              <div><b data-unit="days">0</b><span>ימים</span></div>
-              <div><b data-unit="hours">00</b><span>שעות</span></div>
-              <div><b data-unit="minutes">00</b><span>דקות</span></div>
-              <div><b data-unit="seconds">00</b><span>שניות</span></div>
-            </div>
-          </div>
-
-          <div class="oc-cta-block" data-hero-cta>
-            <a class="btn btn-lg oc-cta" data-cta="hero" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
-            <p class="oc-android" data-android-notice hidden></p>
-            <p class="oc-cta-note">הרשמה בדקה, בלי כרטיס אשראי</p>
+    <!-- 1. The start line -->
+    <section class="hero" aria-labelledby="oc-title" data-hero>
+      <div class="hero-bg" aria-hidden="true">
+        <img class="hero-img" src="/assets/img/challenge/start-720.webp" srcset="/assets/img/challenge/start-720.webp 720w, /assets/img/challenge/start-1080.webp 1080w" sizes="100vw" width="1530" height="2720" fetchpriority="high" decoding="async" alt="">
+        <span class="hero-glow"></span>
+        <span class="hero-grade"></span>
+      </div>
+      <div class="hero-in">
+        <p class="kicker ocx-in" style="--i:0">אתגר ריצה בחינם<i></i><span data-cfg="startDate">1.1</span> עד <span data-cfg="endDate">28.1</span><i></i>עם <span data-cfg="hostName">גילי</span></p>
+        <h1 id="oc-title"><span class="ocx-in" style="--i:1">2027 מתחילה</span><span class="ocx-in accent" style="--i:2">בריצה.</span></h1>
+        <p class="hero-lead ocx-in" style="--i:3">ארבעה שבועות, שני מסלולים, דירוג חי ופרסים.</p>
+        <div class="clock ocx-in" style="--i:4">
+          <p class="clock-status" data-status>האתגר נפתח ב-1.1.2027</p>
+          <div class="clock-row" data-countdown hidden role="timer" aria-label="הזמן שנשאר עד פתיחת האתגר">
+            <div><b data-unit="days">0</b><span>ימים</span></div>
+            <div><b data-unit="hours">00</b><span>שעות</span></div>
+            <div><b data-unit="minutes">00</b><span>דקות</span></div>
+            <div><b data-unit="seconds">00</b><span>שניות</span></div>
           </div>
         </div>
-
-        <div class="oc-hero-visual" aria-hidden="true">
-          <div class="hero-blob"></div>
-          <div class="phone pop" style="--d:240ms">
-            <div class="screen">
-              <div class="mock">
-                <div><div class="mock-sub">שבוע 1 מתוך 4</div><div class="mock-title">המפה שלך</div></div>
-                <div class="mock-card">
-                  <div class="mock-seg"><i></i><span>תחנה 1</span><em>נספרה</em></div>
-                  <div class="mock-seg hot"><i></i><span>תחנה 2</span><em>הריצה הבאה</em></div>
-                  <div class="mock-seg"><i></i><span>תחנה 3</span><em>עד יום חמישי</em></div>
-                </div>
-                <div class="mock-card"><svg class="mock-route" viewBox="0 0 200 120"><path d="M18 96 C 40 40, 70 110, 96 64 S 150 18, 182 40" fill="none" stroke="#C2D1B6" stroke-width="10" stroke-linecap="round"/><path d="M18 96 C 40 40, 70 110, 96 64" fill="none" stroke="#5E6B54" stroke-width="4" stroke-linecap="round"/><circle cx="96" cy="64" r="7" fill="#C47A5B" stroke="#FFFDF8" stroke-width="3"/></svg></div>
-                <div class="mock-btn">התחילי ריצה</div>
-              </div>
-            </div>
-          </div>
-          <img class="oc-hero-gia pop" style="--d:420ms" src="/assets/img/gia/jump-600.webp" srcset="/assets/img/gia/jump-300.webp 300w, /assets/img/gia/jump-600.webp 600w" sizes="150px" width="600" height="803" alt="">
-          <span class="oc-mock-tag">הדמיה</span>
+        <div class="hero-act ocx-in" style="--i:5" data-hero-cta>
+          <a class="cta" data-cta="hero" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <p class="android" data-android-notice hidden></p>
+          <p class="act-note">בחינם<i></i>הרשמה בדקה<i></i>הקוד לאתגר <b class="code ltr" data-cfg="entryCode">RUN-JAN</b></p>
         </div>
       </div>
     </section>
 
-    <!-- 2. The two tracks -->
-    <section class="section oc-section" id="tracks" aria-labelledby="tracks-title">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>שני מסלולים</span>
-          <h2 id="tracks-title" class="h-section">בוחרת את המסלול<span class="tone">שמתאים לך היום.</span></h2>
-        </div>
-        <div class="oc-tracks">
-          <article class="oc-track reveal">
-            <p class="oc-track-tag">למתחילות</p>
-            <h3>מאפס ל-5 ק״מ</h3>
-            <dl>
-              <div><dt>למי זה מתאים</dt><dd>למי שעוד לא רצה, או שחוזרת אחרי הפסקה ארוכה. התוכנית בונה את המרחק בהדרגה.</dd></div>
-              <div><dt>היעד</dt><dd>ריצת גמר של 5 ק״מ, בחוץ.</dd></div>
-              <div><dt>הפרס</dt><dd>הגרלה בין כל המסיימות על <b data-cfg="prize5">[הפרס הראשי של מסלול 5 ק״מ]</b>. שתי זוכות נוספות מקבלות מנוי 2Act בחינם ל-<b data-cfg="prize5Term">[משך המנוי]</b>.</dd></div>
-            </dl>
-          </article>
-          <article class="oc-track oc-track-10 reveal" style="--d:80ms">
-            <p class="oc-track-tag">למתקדמות</p>
-            <h3>מ-5 ל-10 ק״מ</h3>
-            <dl>
-              <div><dt>למי זה מתאים</dt><dd>למי שכבר רצה 5 ק״מ ברצף ורוצה להאריך את המרחק.</dd></div>
-              <div><dt>היעד</dt><dd>ריצת גמר של 10 ק״מ, בחוץ.</dd></div>
-              <div><dt>הפרס</dt><dd><b data-cfg="prize10">[הפרס של מסלול 10 ק״מ]</b> למי שתסיים את ריצת הגמר בזמן הקצר ביותר.</dd></div>
-            </dl>
-          </article>
+    <!-- 2. The road: four weeks, drawn as you scroll -->
+    <section class="ocx-road" id="road" aria-labelledby="road-title" data-road>
+      <div class="ocx-road-sticky">
+        <div class="road-in">
+          <header class="sec-head">
+            <p class="label">הדרך</p>
+            <h2 id="road-title">ארבעה שבועות.<span class="accent">קו סיום אחד.</span></h2>
+          </header>
+          <div class="road-stage">
+            <div class="road-map">
+              <svg class="ocx-road-svg" viewBox="0 0 320 400" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="ocx-route" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0" stop-color="#C47A5B"/><stop offset="1" stop-color="#C9A961"/>
+                  </linearGradient>
+                </defs>
+                <path class="ocx-route-base" d="M268 384 C 268 300, 52 322, 62 244 S 276 206, 254 134 S 84 104, 104 26"/>
+                <path class="ocx-route-line" data-route d="M268 384 C 268 300, 52 322, 62 244 S 276 206, 254 134 S 84 104, 104 26"/>
+                <g data-route-nodes></g>
+                <g class="ocx-flag" data-route-flag><circle r="15"/><path d="M-4 -7 v14 M-4 -7 h9 l-2.5 3.5 l2.5 3.5 h-9"/></g>
+                <circle class="ocx-runner" data-route-runner r="7"/>
+              </svg>
+              <p class="meter"><b data-road-points>0</b><span>נקודות שאפשר לצבור עד כאן</span></p>
+            </div>
+            <ol class="ocx-weeks">
+              <li data-week="1"><p class="week-tag">שבוע 1<i></i><span data-cfg="w1">1.1 עד 7.1</span></p><h3>מתחילות רגוע</h3><p>מאפס ל-5: דקה ריצה, דקה וחצי הליכה. מ-5 ל-10: חצי שעה של ריצה קלה. שלוש ריצות, בימים שנוחים לך.</p></li>
+              <li data-week="2"><p class="week-tag">שבוע 2<i></i><span data-cfg="w2">8.1 עד 14.1</span></p><h3>הקטעים מתארכים</h3><p>קצת יותר ריצה, קצת פחות הליכה. מי שעוד לא הצטרפה יכולה להיכנס עד <span data-cfg="joinUntil">14.1</span>.</p></li>
+              <li data-week="3"><p class="week-tag">שבוע 3<i></i><span data-cfg="w3">15.1 עד 21.1</span></p><h3>היציאה הארוכה</h3><p>הריצה הארוכה ביותר לפני הגמר. בשלב הזה כבר רואים בדירוג מי מתמידה.</p></li>
+              <li data-week="4"><p class="week-tag">שבוע 4<i></i><span data-cfg="w4">22.1 עד 28.1</span></p><h3>ריצת הגמר</h3><p>מורידות עומס, ואז 5 או 10 ק״מ בחוץ. ריצת הגמר שווה 250 נקודות, יותר מכל ריצה אחרת.</p></li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. How it works -->
-    <section class="section oc-section oc-tint" id="how" aria-labelledby="how-title">
+    <!-- 3. Joining -->
+    <section class="sec" id="join" aria-labelledby="join-title">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>איך זה עובד</span>
-          <h2 id="how-title" class="h-section">ארבעה צעדים,<span class="tone">מההורדה ועד קו הסיום.</span></h2>
-        </div>
-        <ol class="oc-steps">
-          <li class="reveal">
-            <span class="oc-step-num" aria-hidden="true">1</span>
-            <div><h3>מורידות את האפליקציה</h3><p>ההרשמה נפתחת ב-<span data-cfg="registrationDate">31.12</span>. מורידות את <span class="ltr">2Act</span> מה-<span class="ltr">App Store</span> ונכנסות בדקה, בלי כרטיס אשראי.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="oc-step-num" aria-hidden="true">2</span>
-            <div><h3>בוחרות מסלול</h3><p>מאפס ל-5 ק״מ או מ-5 ל-10 ק״מ. אפשר להצטרף עד <span data-cfg="joinUntil">14.1</span>.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="oc-step-num" aria-hidden="true">3</span>
-            <div><h3>שלוש ריצות בשבוע</h3><p>מ-<span data-cfg="startDate">1.1</span>, בימים שנוחים לך. פותחת את הריצה באפליקציה, והטלפון מודד. כל ריצה שנספרת מדליקה תחנה במפה שלך.</p></div>
-          </li>
-          <li class="reveal">
-            <span class="oc-step-num" aria-hidden="true">4</span>
-            <div><h3>ריצת גמר</h3><p>בין <span data-cfg="finalFrom">27.1</span> ל-<span data-cfg="endDate">28.1</span>: 5 ק״מ או 10 ק״מ, לפי המסלול שלך. בחוץ.</p></div>
-          </li>
+        <header class="sec-head reveal">
+          <p class="label">איך מצטרפות</p>
+          <h2 id="join-title">שלושה צעדים,<span class="accent">ואת בפנים.</span></h2>
+        </header>
+        <ol class="steps">
+          <li class="reveal"><span class="num" aria-hidden="true">1</span><div><h3>לוחצות על ״אני בפנים״</h3><p>הכפתור פותח את <span class="ltr">2Act</span> בחנות האפליקציות. מורידות, בחינם.</p></div></li>
+          <li class="reveal"><span class="num" aria-hidden="true">2</span><div><h3>פותחות ונרשמות</h3><p>כניסה עם אפל או עם גוגל, בדקה. אם האייפון שואל אם לאפשר הדבקה, מאשרות: כך האפליקציה מזהה שבאת לאתגר.</p></div></li>
+          <li class="reveal"><span class="num" aria-hidden="true">3</span><div><h3>עונות ״כן״ ובוחרות מסלול</h3><p>האפליקציה שואלת אם באת לאתגר. אם היא מבקשת קוד, מקלידות <b class="code ltr" data-cfg="entryCode">RUN-JAN</b>. בוחרות מסלול, והריצה הראשונה מחכה לך.</p></div></li>
         </ol>
+        <p class="fine reveal">כבר יש לך את <span class="ltr">2Act</span>? פתחי את האפליקציה: האתגר מחכה לך במסך הבית.</p>
       </div>
     </section>
 
-    <!-- 4. How a run is measured -->
-    <section class="section oc-section" id="measure" aria-labelledby="measure-title">
+    <!-- 4. The two tracks -->
+    <section class="sec" id="tracks" aria-labelledby="tracks-title">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>איך נמדדת ריצה</span>
-          <h2 id="measure-title" class="h-section">את רצה.<span class="tone">הטלפון סופר.</span></h2>
+        <header class="sec-head reveal">
+          <p class="label">שני מסלולים</p>
+          <h2 id="tracks-title">בוחרת את המסלול<span class="accent">שמתאים לך היום.</span></h2>
+        </header>
+        <div class="tracks">
+          <article class="track reveal">
+            <p class="track-km"><b>5</b><span>ק״מ</span></p>
+            <h3>מאפס ל-5 ק״מ</h3>
+            <p class="track-for">למי שעוד לא רצה, או שחוזרת אחרי הפסקה ארוכה. התוכנית בונה את המרחק בהדרגה.</p>
+            <dl>
+              <div><dt>היעד</dt><dd>ריצת גמר של 5 ק״מ, בחוץ.</dd></div>
+              <div><dt>הפרס</dt><dd>הגרלה בין כל המסיימות על <b data-cfg="prize5">הפרס הראשי</b>. שתי זוכות נוספות מקבלות מנוי <span class="ltr">2Act</span> בחינם.</dd></div>
+            </dl>
+          </article>
+          <article class="track reveal">
+            <p class="track-km"><b>10</b><span>ק״מ</span></p>
+            <h3>מ-5 ל-10 ק״מ</h3>
+            <p class="track-for">למי שכבר רצה 5 ק״מ ברצף ורוצה להאריך את המרחק.</p>
+            <dl>
+              <div><dt>היעד</dt><dd>ריצת גמר של 10 ק״מ, בחוץ.</dd></div>
+              <div><dt>הפרס</dt><dd><b data-cfg="prize10">הפרס</b> למי שתסיים ראשונה בטבלת הנקודות.</dd></div>
+            </dl>
+          </article>
         </div>
-        <ul class="oc-measure">
-          <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><div><h3>בטלפון</h3><p>האפליקציה מודדת מרחק, זמן וקצב, גם כשהמסך נעול.</p></div></li>
-          <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-watch"/></svg></span><div><h3>או בשעון</h3><p>ריצה מ-<span class="ltr">Apple Watch</span> או מ-<span class="ltr">Garmin</span> נספרת כמו ריצה רגילה. שעון הוא לא חובה.</p></div></li>
-          <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><div><h3>בחוץ או על הליכון</h3><p>ריצה על הליכון מדליקה תחנה. לפחות חצי מהריצות שלך צריכות להיות בחוץ, וריצת הגמר בחוץ בלבד.</p></div></li>
-          <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-flag"/></svg></span><div><h3>מה צריך כדי לסיים</h3><p>10 תחנות מתוך 12, כולל ריצת הגמר. ריצה אחת ביום נספרת, כדי שיהיה לגוף זמן לנוח.</p></div></li>
+      </div>
+    </section>
+
+    <!-- 5. Points and the live board -->
+    <section class="sec sec-board" id="points" aria-labelledby="points-title">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label">הדירוג החי</p>
+          <h2 id="points-title">כל ריצה<span class="accent">מעלה אותך בדירוג.</span></h2>
+        </header>
+        <ul class="scores reveal">
+          <li><b data-count="100">100</b><span>ריצה בחוץ</span></li>
+          <li><b data-count="50">50</b><span>ריצה בהליכון</span></li>
+          <li class="top"><b data-count="250">250</b><span>ריצת הגמר</span></li>
+        </ul>
+        <p class="sec-text reveal">הדירוג מתעדכן אחרי כל ריצה. את רואה כמה נקודות חסרות לך כדי להשיג את מי שמעלייך, וכמה חסרות למי שמאחורייך.</p>
+        <figure class="board" data-board>
+          <span class="board-glow" aria-hidden="true"></span>
+          <img src="/assets/img/screens/oc-board-360.webp" srcset="/assets/img/screens/oc-board-360.webp 360w, /assets/img/screens/oc-board-640.webp 640w" sizes="(min-width: 760px) 360px, 84vw" width="660" height="970" loading="lazy" decoding="async" alt="הדירוג החי באפליקציה: שלוש המובילות, המקום שלך, וכמה נקודות חסרות למקום הבא">
+        </figure>
+        <p class="fine reveal">בלוח מופיע שם פרטי בלבד. מסלול הריצה שלך לא מוצג לאף אחת.</p>
+      </div>
+    </section>
+
+    <!-- 6. The podium -->
+    <section class="plate plate-podium" id="prizes" aria-labelledby="prizes-title">
+      <div class="wrap plate-in">
+        <header class="sec-head reveal">
+          <p class="label">הפרסים</p>
+          <h2 id="prizes-title">מי תעמוד<span class="accent">על הפודיום?</span></h2>
+        </header>
+      </div>
+      <div class="plate-bg" aria-hidden="true" data-parallax>
+        <img src="/assets/img/challenge/podium-720.webp" srcset="/assets/img/challenge/podium-720.webp 720w, /assets/img/challenge/podium-1080.webp 1080w" sizes="100vw" width="1817" height="2272" loading="lazy" decoding="async" alt="">
+      </div>
+    </section>
+    <section class="sec sec-tight" aria-label="פירוט הפרסים">
+      <div class="wrap">
+        <div class="rows">
+          <article class="row reveal">
+            <p class="row-tag">מסלול 10 ק״מ</p>
+            <h3 data-cfg="prize10">ייחשף בקרוב</h3>
+            <p>הזוכה היא מי שסיימה ראשונה בטבלת הנקודות, מבין המשתתפות שעמדו בתנאי האתגר. בשוויון בנקודות קובע הזמן בריצת הגמר.</p>
+          </article>
+          <article class="row reveal">
+            <p class="row-tag">מסלול 5 ק״מ</p>
+            <h3 data-cfg="prize5">ייחשף בקרוב</h3>
+            <p>הגרלה בין כל המסיימות. כאן לא משנה כמה מהר רצת, רק שסיימת. שתי זוכות נוספות בהגרלה מקבלות מנוי <span class="ltr">2Act</span> בחינם.</p>
+          </article>
+        </div>
+        <p class="fine reveal">לפני ההכרזה אנחנו בודקים את הריצות של הזוכות. כל הפרטים ב<a href="/challenge/terms">תקנון האתגר</a>.</p>
+      </div>
+    </section>
+
+    <!-- 7. How a run is measured -->
+    <section class="sec" id="measure" aria-labelledby="measure-title">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label">איך נמדדת ריצה</p>
+          <h2 id="measure-title">את רצה.<span class="accent">הטלפון סופר.</span></h2>
+        </header>
+        <ul class="facts">
+          <li class="reveal"><svg aria-hidden="true"><use href="#i-phone"/></svg><div><h3>בטלפון</h3><p>האפליקציה מודדת מרחק, זמן וקצב, גם כשהמסך נעול.</p></div></li>
+          <li class="reveal"><svg aria-hidden="true"><use href="#i-watch"/></svg><div><h3>או בשעון</h3><p>ריצה מ-<span class="ltr">Apple Watch</span> או מ-<span class="ltr">Garmin</span> נספרת כמו ריצה רגילה. שעון הוא לא חובה.</p></div></li>
+          <li class="reveal"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><h3>בחוץ או על הליכון</h3><p>ריצה על הליכון נספרת. לפחות חצי מהריצות שלך צריכות להיות בחוץ, וריצת הגמר בחוץ בלבד.</p></div></li>
+          <li class="reveal"><svg aria-hidden="true"><use href="#i-flag"/></svg><div><h3>מה צריך כדי לסיים</h3><p>10 ריצות מתוך 12, כולל ריצת הגמר. אחרי כל ריצה, הבאה נפתחת כעבור 24 שעות, כדי שיהיה לגוף זמן לנוח.</p></div></li>
         </ul>
       </div>
     </section>
 
-    <!-- 5. Prizes -->
-    <section class="section oc-section oc-tint" id="prizes" aria-labelledby="prizes-title">
+    <!-- 8. The host and the app -->
+    <section class="sec" id="about" aria-labelledby="about-title">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>הפרסים</span>
-          <h2 id="prizes-title" class="h-section">מי שמסיימת,<span class="tone">יכולה גם לזכות.</span></h2>
-        </div>
-        <div class="oc-prizes">
-          <article class="oc-prize reveal">
-            <h3>מסלול 10 ק״מ</h3>
-            <p class="oc-prize-name" data-cfg="prize10">[הפרס של מסלול 10 ק״מ]</p>
-            <p>הזוכה היא מי שסיימה את ריצת הגמר בזמן הקצר ביותר, מבין המשתתפות שעמדו בתנאי האתגר.</p>
+        <header class="sec-head reveal">
+          <p class="label">מי מאחורי האתגר</p>
+          <h2 id="about-title"><span data-cfg="hostName">גילי</span><span class="accent">ו-2Act.</span></h2>
+        </header>
+        <div class="rows">
+          <article class="row reveal" data-hide-if-ph>
+            <p class="row-tag">מי זאת <span data-cfg="hostName">גילי</span></p>
+            <p data-cfg="hostBio"></p>
           </article>
-          <article class="oc-prize reveal" style="--d:80ms">
-            <h3>מסלול 5 ק״מ</h3>
-            <p class="oc-prize-name" data-cfg="prize5">[הפרס הראשי של מסלול 5 ק״מ]</p>
-            <p>הגרלה בין כל המסיימות. כאן לא משנה כמה מהר רצת, רק שסיימת.</p>
-            <p>שתי זוכות נוספות בהגרלה מקבלות מנוי <span class="ltr">2Act</span> בחינם ל-<b data-cfg="prize5Term">[משך המנוי]</b>.</p>
-          </article>
-        </div>
-        <p class="oc-fine reveal">לפני ההכרזה אנחנו בודקים את הריצות של הזוכות. כל הפרטים ב<a href="/challenge/terms">תקנון האתגר</a>.</p>
-        <div class="oc-inline-cta reveal">
-          <a class="btn btn-lg oc-cta" data-cta="prizes" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
-          <p class="oc-android" data-android-notice hidden></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. The host and the app -->
-    <section class="section oc-section" id="about" aria-labelledby="about-title">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>מי מאחורי האתגר</span>
-          <h2 id="about-title" class="h-section"><span data-cfg="hostName">גילי</span><span class="tone">ו-2Act.</span></h2>
-        </div>
-        <div class="oc-about">
-          <div class="oc-about-item reveal">
-            <h3>מי זאת <span data-cfg="hostName">גילי</span></h3>
-            <p data-cfg="hostBio">[שניים או שלושה משפטים על גילי, בניסוח שהיא מאשרת]</p>
-          </div>
-          <div class="oc-about-item reveal">
-            <h3>מה זה <span class="ltr">2Act</span></h3>
+          <article class="row reveal">
+            <p class="row-tag">מה זה <span class="ltr">2Act</span></p>
             <p><span class="ltr">2Act</span> היא אפליקציית כושר ותזונה לנשים, בעברית מלאה, שנבנתה בישראל. יש בה ריצה והליכה עם מדידה, אימוני כוח, תזונה וסריקת ארוחה מתמונה, אתגרים, וג'יה, המאמנת האישית. בלי פרסומות ובלי מכירת מידע.</p>
-          </div>
+          </article>
         </div>
-        <ul class="oc-shots" aria-label="צילומי מסך מהאפליקציה">
-          <li class="reveal"><div class="phone"><div class="screen"><img src="/assets/img/screens/home-320.webp" srcset="/assets/img/screens/home-320.webp 320w, /assets/img/screens/home-640.webp 640w" sizes="(min-width: 760px) 200px, 42vw" width="640" height="1391" loading="lazy" decoding="async" alt="מסך הבית ב-2Act: ברכה אישית, לוח שבועי ומשימות היום"></div></div></li>
-          <li class="reveal"><div class="phone"><div class="screen"><img src="/assets/img/screens/workouts-320.webp" srcset="/assets/img/screens/workouts-320.webp 320w, /assets/img/screens/workouts-640.webp 640w" sizes="(min-width: 760px) 200px, 42vw" width="640" height="1391" loading="lazy" decoding="async" alt="מסך האימונים: תוכנית שבועית ואימון מומלץ"></div></div></li>
-          <li class="reveal"><div class="phone"><div class="screen"><img src="/assets/img/screens/scan-320.webp" srcset="/assets/img/screens/scan-320.webp 320w, /assets/img/screens/scan-640.webp 640w" sizes="(min-width: 760px) 200px, 42vw" width="640" height="1391" loading="lazy" decoding="async" alt="מסך סריקת ארוחה מתמונה"></div></div></li>
-          <li class="reveal"><div class="phone"><div class="screen"><img src="/assets/img/screens/gia-320.webp" srcset="/assets/img/screens/gia-320.webp 320w, /assets/img/screens/gia-640.webp 640w" sizes="(min-width: 760px) 200px, 42vw" width="640" height="1391" loading="lazy" decoding="async" alt="שיחה עם ג'יה, המאמנת האישית"></div></div></li>
-        </ul>
-        <p class="oc-fine reveal">האתגר עצמו פתוח בחינם. שאר המסכים שבתמונות הם חלק מהמנוי של <span class="ltr">2Act</span>.</p>
       </div>
+      <ul class="strip reveal" aria-label="צילומי מסך מהאפליקציה">
+        <li><img src="/assets/img/screens/home-320.webp" srcset="/assets/img/screens/home-320.webp 320w, /assets/img/screens/home-640.webp 640w" sizes="210px" width="640" height="1391" loading="lazy" decoding="async" alt="מסך הבית ב-2Act: ברכה אישית, לוח שבועי ומשימות היום"></li>
+        <li><img src="/assets/img/screens/workouts-320.webp" srcset="/assets/img/screens/workouts-320.webp 320w, /assets/img/screens/workouts-640.webp 640w" sizes="210px" width="640" height="1391" loading="lazy" decoding="async" alt="מסך האימונים: תוכנית שבועית ואימון מומלץ"></li>
+        <li><img src="/assets/img/screens/scan-320.webp" srcset="/assets/img/screens/scan-320.webp 320w, /assets/img/screens/scan-640.webp 640w" sizes="210px" width="640" height="1391" loading="lazy" decoding="async" alt="מסך סריקת ארוחה מתמונה"></li>
+        <li><img src="/assets/img/screens/gia-320.webp" srcset="/assets/img/screens/gia-320.webp 320w, /assets/img/screens/gia-640.webp 640w" sizes="210px" width="640" height="1391" loading="lazy" decoding="async" alt="שיחה עם ג'יה, המאמנת האישית"></li>
+      </ul>
+      <div class="wrap"><p class="fine reveal">האתגר עצמו פתוח בחינם. שאר המסכים שבתמונות הם חלק מהמנוי של <span class="ltr">2Act</span>.</p></div>
     </section>
 
-    <!-- 7. Questions -->
-    <section class="section oc-section oc-tint" id="faq" aria-labelledby="faq-title">
+    <!-- 9. Questions -->
+    <section class="sec" id="faq" aria-labelledby="faq-title">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>שאלות נפוצות</span>
-          <h2 id="faq-title" class="h-section">מה שכדאי לדעת<span class="tone">לפני שמתחילות.</span></h2>
-        </div>
-        <div class="oc-faq">
-          <details><summary><span>זה באמת בחינם?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כן. ההצטרפות לאתגר, הריצות, המפה והסיכומים פתוחים בחינם לכל אורך האתגר, ולא מבקשים ממך כרטיס אשראי.</p></details>
+        <header class="sec-head reveal">
+          <p class="label">שאלות נפוצות</p>
+          <h2 id="faq-title">מה שכדאי לדעת<span class="accent">לפני שמתחילות.</span></h2>
+        </header>
+        <div class="faq">
+          <details><summary><span>מה הקוד, ואיפה מקלידים אותו?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>הקוד הוא <b class="oc-code-inline ltr" data-cfg="entryCode">RUN-JAN</b>. בפתיחה הראשונה האפליקציה שואלת אם באת לאתגר: עונות ״כן, יש לי קוד״ ומקלידות אותו. מי שהגיעה דרך הכפתור בעמוד הזה ואישרה הדבקה, בדרך כלל לא תתבקש להקליד.</p></details>
+          <details><summary><span>איך מחשבים את הנקודות?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כל ריצה שנספרת מוסיפה נקודות: 100 על ריצה בחוץ, 50 על ריצה בהליכון, ו-250 על ריצת הגמר. הדירוג הוא לפי הנקודות, ובין מי שיש להן אותו ניקוד קובע הזמן בריצת הגמר.</p></details>
+          <details><summary><span>זה באמת בחינם?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כן. ההצטרפות לאתגר, הריצות, הדירוג והסיכומים פתוחים בחינם לכל אורך האתגר.</p></details>
           <details><summary><span>מה נעול באפליקציה?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כל מה ששייך לאתגר פתוח. שאר האפליקציה, כמו אימוני הכוח, התזונה, סריקת הארוחה וג'יה, היא חלק מהמנוי. אפשר לראות מה יש שם ולהחליט אם זה מתאים לך. לאתגר עצמו לא צריך מנוי.</p></details>
           <details><summary><span>צריך שעון ספורט?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>לא. הטלפון מודד את הריצה. אם יש לך <span class="ltr">Apple Watch</span> או <span class="ltr">Garmin</span>, ריצה מהשעון נספרת גם היא.</p></details>
-          <details><summary><span>מותר לרוץ על הליכון?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כן, ריצה על הליכון מדליקה תחנה. שני דברים לזכור: לפחות חצי מהריצות שלך צריכות להיות בחוץ, וריצת הגמר היא בחוץ בלבד.</p></details>
-          <details><summary><span>מה אם פספסתי ריצה?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>קורה. כדי לסיים צריך 10 תחנות מתוך 12, כך שאפשר לפספס עד שתיים ועדיין להיות זכאית לפרס. גם אם פספסת יותר, ממשיכים לרוץ, והריצות שלך נשמרות.</p></details>
-          <details><summary><span>אפשר להצטרף באמצע?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>אפשר להצטרף עד <span data-cfg="joinUntil">14.1</span>. כדאי להצטרף כמה שיותר מוקדם: כדי להיות זכאית לפרס צריך 10 תחנות מתוך 12, ולכל תחנה יש שבוע משלה.</p></details>
+          <details><summary><span>מותר לרוץ על הליכון?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>כן, ריצה על הליכון נספרת. שני דברים לזכור: לפחות חצי מהריצות שלך צריכות להיות בחוץ, וריצת הגמר היא בחוץ בלבד.</p></details>
+          <details><summary><span>מה אם פספסתי ריצה?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>קורה. כדי לסיים צריך 10 ריצות מתוך 12, כך שאפשר לפספס עד שתיים ועדיין להיות זכאית לפרס. גם אם פספסת יותר, ממשיכים לרוץ, והריצות שלך נשמרות.</p></details>
+          <details><summary><span>אפשר להצטרף באמצע?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>אפשר להצטרף עד <span data-cfg="joinUntil">14.1</span>. כדאי להצטרף כמה שיותר מוקדם: כדי להיות זכאית לפרס צריך 10 ריצות מתוך 12, ולכל ריצה יש שבוע משלה.</p></details>
           <details><summary><span>יש גרסה לאנדרואיד?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>בשלב הזה האתגר פועל באייפון בלבד.</p></details>
           <details><summary><span>מה קורה אחרי האתגר?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>הריצות שעשית נשארות שלך. מי שרוצה להמשיך עם תוכנית ריצה אישית, אימוני כוח ותזונה יכולה להצטרף למנוי של <span class="ltr">2Act</span>. מי שלא, לא מחויבת לשום דבר.</p></details>
-          <details><summary><span>איך בוחרים את הזוכות?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>במסלול 10 ק״מ זוכה מי שסיימה את ריצת הגמר בזמן הקצר ביותר. במסלול 5 ק״מ עורכים הגרלה בין כל המסיימות. בשני המסלולים בודקים את הריצות של הזוכות לפני ההכרזה. הפרטים המלאים ב<a href="/challenge/terms">תקנון</a>.</p></details>
+          <details><summary><span>איך בוחרים את הזוכות?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>במסלול 10 ק״מ זוכה מי שסיימה ראשונה בטבלת הנקודות, ובשוויון קובע הזמן בריצת הגמר. במסלול 5 ק״מ עורכים הגרלה בין כל המסיימות. בשני המסלולים בודקים את הריצות של הזוכות לפני ההכרזה. הפרטים המלאים ב<a href="/challenge/terms">תקנון</a>.</p></details>
           <details><summary><span>מה נעשה עם מסלול הריצה שלי?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>המסלול עולה לשרת שלנו רק כדי לבדוק שהריצה אמיתית. הוא לא מוצג לאף משתתפת אחרת, ונמחק 30 יום אחרי סוף האתגר. בלוח האתגר מופיע השם הפרטי שלך בלבד.</p></details>
           <details><summary><span>מגיל כמה אפשר להשתתף?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>מגיל 13. מי שעוד לא בת 18 משתתפת באישור הורה, וגם פרס נמסר לה באישור הורה.</p></details>
           <details><summary><span>אני לא בטוחה שאני בכושר מספיק. להצטרף?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>המסלול מאפס ל-5 ק״מ נבנה בדיוק בשביל מי שמתחילה. רצים בקצב שלך, ולא רצים דרך כאב. אם יש לך מצב רפואי או ספק, כדאי להתייעץ עם רופאה לפני שמתחילים.</p></details>
@@ -265,18 +286,18 @@
       </div>
     </section>
 
-    <!-- Closing -->
-    <section class="final" aria-labelledby="final-title">
-      <div class="wrap">
-        <div class="final-card reveal">
-          <div class="final-copy">
-            <h2 id="final-title">רצות ביחד?</h2>
-            <p class="lead">מורידות, בוחרות מסלול, ויוצאות לריצה הראשונה.</p>
-            <a class="btn btn-lg oc-cta" data-cta="final" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
-            <p class="oc-android" data-android-notice hidden></p>
-            <p class="oc-cta-note">הרשמה בדקה, בלי כרטיס אשראי</p>
-          </div>
-          <img class="gia-jump" src="/assets/img/gia/wave-600.webp" srcset="/assets/img/gia/wave-300.webp 300w, /assets/img/gia/wave-600.webp 600w" sizes="300px" width="600" height="803" loading="lazy" decoding="async" alt="ג'יה מנופפת לשלום">
+    <!-- 10. The finish line -->
+    <section class="plate plate-finish" aria-labelledby="final-title">
+      <div class="plate-bg" aria-hidden="true" data-parallax>
+        <img src="/assets/img/challenge/finish-720.webp" srcset="/assets/img/challenge/finish-720.webp 720w, /assets/img/challenge/finish-1080.webp 1080w" sizes="100vw" width="1530" height="2720" loading="lazy" decoding="async" alt="">
+      </div>
+      <div class="wrap plate-in finish-in">
+        <h2 id="final-title" class="reveal">קו הסיום<span class="accent">מחכה לך.</span></h2>
+        <p class="hero-lead reveal">מורידות, בוחרות מסלול, ויוצאות לריצה הראשונה.</p>
+        <div class="hero-act reveal" data-own-cta>
+          <a class="cta" data-cta="final" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <p class="android" data-android-notice hidden></p>
+          <p class="act-note">בחינם<i></i>הרשמה בדקה<i></i>הקוד לאתגר <b class="code ltr" data-cfg="entryCode">RUN-JAN</b></p>
         </div>
       </div>
     </section>
@@ -284,30 +305,17 @@
 
   <footer class="footer">
     <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <a class="brand" href="/"><img src="/assets/img/logo-mark.webp" width="34" height="34" alt=""><span class="ltr">2Act</span></a>
-          <p>אפליקציית כושר, תזונה והרגלים לנשים, בעברית.</p>
-        </div>
-        <div>
-          <h2>האתגר</h2>
-          <ul>
-            <li><a href="#tracks">המסלולים</a></li>
-            <li><a href="#how">איך זה עובד</a></li>
-            <li><a href="#faq">שאלות נפוצות</a></li>
-            <li><a href="/challenge/terms">תקנון האתגר</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>מידע</h2>
-          <ul>
-            <li><a href="https://alonknafo42-bit.github.io/act2-legal/privacy.html" rel="noopener">מדיניות פרטיות</a></li>
-            <li><a href="https://alonknafo42-bit.github.io/act2-legal/terms.html" rel="noopener">תנאי שימוש</a></li>
-            <li><a href="/">לאתר של <span class="ltr">2Act</span></a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-legal">
+      <a class="brand" href="/"><img src="/assets/img/logo-mark.webp" width="30" height="30" alt=""><span class="ltr">2Act</span></a>
+      <ul class="foot-links">
+        <li><a href="#join">איך מצטרפות</a></li>
+        <li><a href="#tracks">המסלולים</a></li>
+        <li><a href="#faq">שאלות נפוצות</a></li>
+        <li><a href="/challenge/terms">תקנון האתגר</a></li>
+        <li><a href="https://alonknafo42-bit.github.io/act2-legal/privacy.html" rel="noopener">מדיניות פרטיות</a></li>
+        <li><a href="https://alonknafo42-bit.github.io/act2-legal/terms.html" rel="noopener">תנאי שימוש</a></li>
+        <li><a href="/">לאתר של <span class="ltr">2Act</span></a></li>
+      </ul>
+      <div class="foot-legal">
         <p>האתגר נערך על ידי <span class="ltr">2Act</span>. <span class="ltr">Apple</span> אינה נותנת חסות לאתגר ואינה מעורבת בו בשום צורה.</p>
         <p>הסימנים <span class="ltr">Apple</span>, <span class="ltr">Apple Watch</span> ו-<span class="ltr">App Store</span> שייכים ל-<span class="ltr">Apple Inc.</span> הסימן <span class="ltr">Garmin</span> שייך ל-<span class="ltr">Garmin Ltd.</span> או לחברות הבת שלה.</p>
         <p>© <span data-year>2026</span> <span class="ltr">2Act</span></p>
@@ -315,9 +323,9 @@
     </div>
   </footer>
 
-  <div class="oc-sticky" data-sticky>
-    <a class="btn btn-lg oc-cta" data-cta="sticky" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span></a>
-    <p class="oc-android" data-android-notice hidden></p>
+  <div class="dock" data-sticky>
+    <a class="cta" data-cta="sticky" href="https://apps.apple.com/il/app/2act/id6762620137?ct=open-challenge" rel="noopener"><span data-cta-label>אני בפנים</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <p class="android" data-android-notice hidden></p>
   </div>
 </body>
 </html>
