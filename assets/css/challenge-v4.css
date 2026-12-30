@@ -190,8 +190,10 @@ a { color: inherit; }
    four numbers on a shared baseline. No band, no boxes. */
 .clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .clock-status { font-size: 15px; font-weight: 700; color: var(--ink-2); }
-.clock-row { display: flex; align-items: baseline; gap: 14px; direction: rtl; }
-.clock-row > div { display: flex; align-items: baseline; gap: 5px; }
+/* A clock reads left to right, as on any stopwatch: days on the left, seconds
+   on the right. Each pair stays Hebrew inside: the number, then its word. */
+.clock-row { display: flex; align-items: baseline; gap: 14px; direction: ltr; }
+.clock-row > div { display: flex; align-items: baseline; gap: 5px; direction: rtl; }
 .clock-row b { font-size: 24px; font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; direction: ltr; }
 .clock-row span { font-size: 13px; color: var(--ink-3); }
 .hero-act { display: grid; gap: 12px; margin-block-start: 10px; }
