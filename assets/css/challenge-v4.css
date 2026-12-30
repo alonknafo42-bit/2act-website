@@ -186,16 +186,24 @@ a { color: inherit; }
 .hero h1 > span { display: block; white-space: nowrap; }
 .hero h1 .accent { color: #E8A283; }
 .hero-lead { font-size: clamp(17px, 4.5vw, 20px); line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
-/* The timer: one quiet line that belongs to the opening words. A label, then
-   four numbers on a shared baseline. No band, no boxes. */
-.clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+/* The timer: a label, then four large numbers on one baseline, each with its
+   word under it. No band and no boxes; the size carries it. */
+.clock { display: grid; gap: 6px; }
 .clock-status { font-size: 15px; font-weight: 700; color: var(--ink-2); }
 /* A clock reads left to right, as on any stopwatch: days on the left, seconds
-   on the right. Each pair stays Hebrew inside: the number, then its word. */
-.clock-row { display: flex; align-items: baseline; gap: 14px; direction: ltr; }
-.clock-row > div { display: flex; align-items: baseline; gap: 5px; direction: rtl; }
-.clock-row b { font-size: 24px; font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; direction: ltr; }
-.clock-row span { font-size: 13px; color: var(--ink-3); }
+   on the right. */
+.clock-row { display: flex; align-items: flex-start; gap: 22px; direction: ltr; justify-content: flex-end; }
+.clock-row > div { display: grid; justify-items: center; gap: 2px; }
+.clock-row b { font-size: clamp(40px, 11.5vw, 56px); font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; direction: ltr; }
+.clock-row span { font-size: 13px; color: var(--ink-2); }
+/* Free, said loudly once at the top and once at the button. */
+.free { display: inline-block; margin-inline-end: 10px; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: var(--bg); font-weight: 800; font-size: 14.5px; text-shadow: none; }
+.free-word { color: var(--gold); font-weight: 800; font-size: 17px; }
+/* The code: its own bar, large and spaced, so it can be read and typed. */
+.codebar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px; border-radius: 16px; background: rgba(244, 239, 230, 0.08); border: 1px solid rgba(244, 239, 230, 0.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.codebar span { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.codebar .code { font-size: 26px; letter-spacing: 0.12em; color: var(--ink); }
+.is-android .codebar { display: none; }
 .hero-act { display: grid; gap: 12px; margin-block-start: 10px; }
 
 /* The opening lines arrive one after the other. */
