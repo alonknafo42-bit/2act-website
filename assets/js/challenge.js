@@ -42,11 +42,11 @@
       track5SubscriptionTerm: "[משך המנוי]"
     },
 
-    // PLACEHOLDERS for the terms page.
-    contactEmail: "[כתובת ליצירת קשר]",
-    organizerLegalName: "[השם המשפטי המלא של עורכת האתגר ומספר העוסק או החברה]",
-    resultsDate: "[מועד ההכרזה על הזוכות]",
-    claimDays: "[מספר הימים למימוש הפרס]",
+    // Details shown on the terms page.
+    contactEmail: "support@2act-app.com",
+    organizerLegalName: "אלון קנפו, מפעיל האפליקציה",
+    resultsDate: "1.2.2027",
+    claimDays: "30",
 
     // App Store page. "ct" is Apple's campaign tag. Apple only counts a
     // campaign when the link also carries the account's provider token
