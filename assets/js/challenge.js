@@ -36,9 +36,9 @@
     registrationOpensAt: "2026-12-31T00:00:00+02:00",
 
     prizes: {
-      // PLACEHOLDERS: prize names are not decided yet.
-      track10Main: "[הפרס של מסלול 10 ק״מ]",
-      track5Main: "[הפרס הראשי של מסלול 5 ק״מ]",
+      // Alon, 31.12: the same prizes on both tracks.
+      track10Main: "מארז ריצה בשווי 300 ₪",
+      track5Main: "מארז ריצה בשווי 300 ₪",
       track5SubscriptionTerm: "[משך המנוי]"
     },
 
