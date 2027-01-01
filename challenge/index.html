@@ -23,9 +23,11 @@
   <link rel="preload" as="image" href="/assets/img/challenge/start-720.webp" imagesrcset="/assets/img/challenge/start-720.webp 720w, /assets/img/challenge/start-1080.webp 1080w" imagesizes="100vw">
   <link rel="preload" href="/assets/fonts/Heebo-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/challenge-v4.css?v=5">
+  <link rel="stylesheet" href="/assets/css/challenge-offer.css?v=1">
   <script>document.documentElement.classList.add("js");</script>
   <script src="/assets/js/site.js?v=7" defer></script>
   <script src="/assets/js/challenge.js?v=7" defer></script>
+  <script src="/assets/js/challenge-offer.js?v=1" defer></script>
   <script src="/assets/js/challenge-motion.js?v=3" defer></script>
 </head>
 <body class="oc" data-track-scroll>
@@ -133,6 +135,17 @@
           <li class="reveal"><span class="num" aria-hidden="true">3</span><div><h3>לוחצות על ״הגעתי לאתגר הריצה״</h3><p>במסך הראשון של האפליקציה מחכה כפתור כתום, ״הגעתי לאתגר הריצה״. לוחצות עליו, בוחרות מסלול, והריצה הראשונה מחכה לך.</p></div></li>
         </ol>
         <p class="fine reveal">כבר יש לך את <span class="ltr">2Act</span>? פתחי את האפליקציה: האתגר מחכה לך במסך הבית.</p>
+      </div>
+    </section>
+
+    <!-- The participants' offer. Full terms sit beside it, on its own page.
+         Hidden until challenge-offer.js opens it (OFFER.ready and the dates). -->
+    <section class="sec sec-tight" id="offer" data-offer-band hidden aria-labelledby="offer-title">
+      <div class="wrap of-band reveal">
+        <p class="label">הטבה למשתתפות, עד 31.1</p>
+        <h2 id="offer-title">חצי מחיר<span class="accent">על כל האפליקציה.</span></h2>
+        <p>האתגר בחינם, ולא צריך מנוי כדי להשתתף או לזכות. מי שרוצה גם אימוני כוח, תזונה ותוכנית אישית מקבלת חצי מחיר: השנה הראשונה ב-99.90 ₪, ואחריה 199.90 ₪ לשנה בחידוש אוטומטי, עד שמבטלים. יש גם מסלול חודשי.</p>
+        <a href="/challenge/offer">לפרטי ההטבה ולתנאים</a>
       </div>
     </section>
 
