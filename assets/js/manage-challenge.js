@@ -221,7 +221,7 @@
   function everyone() {
     return S.data.people.concat((S.data.leads || []).map(function (l) { return { id: l.id, crm: l.crm, name: l.name, track: null, source: "lead", newAccount: true, status: "lead", joinedAt: l.signedUpAt, minor: false, stations: 0, outdoor: 0, push: l.push, prizeBlocked: false, conversion: l.conversion, onboarded: l.onboarded, app: l.app, runs: [], lead: true }; }));
   }
-  function pipe(p) { return p.source === "member" ? "member" : p.conversion === "paid" ? "paid" : p.conversion === "trial" ? "trial" : p.lead ? "lead" : ["joined", "ran", "half"][Math.min(2, stage(p))]; }
+  function pipe(p) { return p.source === "member" ? "member" : p.conversion === "paid" ? "paid" : p.conversion === "trial" ? "trial" : p.status === "left" ? "left" : p.lead ? "lead" : ["joined", "ran", "half"][Math.min(2, stage(p))]; }
   function read(p) { // how she is doing, and why, in words
     var a = p.app, ago = a ? (Date.now() - Date.parse(a.lastSeen)) / DAY : null;
     if (p.source === "member" || bought(p)) return ["won", p.conversion === "trial" ? "בניסיון, שווה ללוות אותה עד סופו" : "מנויה פעילה"];
@@ -264,8 +264,8 @@
     }
     var all = pool(), ol = clear(homeBox.pipe), peak = 1; PIPE.forEach(function (x) { peak = Math.max(peak, all.filter(function (p) { return pipe(p) === x[0]; }).length); });
     PIPE.forEach(function (x) {
-      var here = all.filter(function (p) { return pipe(p) === x[0]; }), hot = here.filter(function (p) { return read(p)[0] === "hot"; }).length, fill = el("i"); fill.style.height = (here.length ? Math.max(6, here.length / peak * 100) : 0) + "%";
-      ol.appendChild(el("li", {}, el("button", { type: "button", "aria-pressed": String(H.stage === x[0]), on: function () { H.stage = H.stage === x[0] ? null : x[0]; refreshHome(); } }, fill, el("b", { text: here.length }), el("span", { text: x[1] }), el("small", { text: hot ? hot + " חמות" : "" }))));
+      var here = all.filter(function (p) { return pipe(p) === x[0]; }), hot = here.filter(function (p) { return read(p)[0] === "hot"; }).length, outside = x[0] === "lead" ? 0 : here.filter(function (p) { return p.lead; }).length, fill = el("i"); fill.style.height = (here.length ? Math.max(6, here.length / peak * 100) : 0) + "%";
+      ol.appendChild(el("li", {}, el("button", { type: "button", "aria-pressed": String(H.stage === x[0]), on: function () { H.stage = H.stage === x[0] ? null : x[0]; refreshHome(); } }, fill, el("b", { text: here.length }), el("span", { text: x[1] }), el("small", { text: hot ? hot + " חמות" : outside ? outside + " לא באתגר" : "" }))));
     });
     var quick = clear(homeBox.quick), dueN = all.filter(due).length;
     quick.appendChild(el("button", { type: "button", "class": dueN ? "alarm" : "", "aria-pressed": String(H.due), on: function () { H.due = !H.due; refreshHome(); } }, "לחזור אליהן היום", el("b", { text: dueN })));
@@ -284,7 +284,7 @@
     host.appendChild(el("div", { "class": "crm-row crm-head", role: "row" }, el("span"), el("span", { role: "columnheader", text: "משתמשת" }), el("span", { role: "columnheader", text: "שלב" }), el("span", { role: "columnheader", text: "מצב" }), el("span", { role: "columnheader", text: "נראתה" }), el("span", { role: "columnheader", text: "הסטטוס שלך" }), el("span", { role: "columnheader", text: "לחזור ב" })));
     rows.slice(0, H.shown).forEach(function (p) {
       var r = read(p), box = el("input", { type: "checkbox", "aria-label": "לבחור את " + p.name }); box.checked = !!H.sel[p.id]; box.addEventListener("change", function () { H.sel[p.id] = box.checked; table(); });
-      var st = pipe(p), stageName = st === "member" ? "מנויה" : PIPE.filter(function (x) { return x[0] === st; })[0][1].replace("נרשמו בלבד", "נרשמה בלבד").replace("הצטרפו", "הצטרפה").replace("רצו", "רצה").replace("משלמות", "משלמת");
+      var st = pipe(p), stageName = st === "member" ? "מנויה" : st === "left" ? "עזבה" : PIPE.filter(function (x) { return x[0] === st; })[0][1].replace("נרשמו בלבד", "נרשמה בלבד").replace("הצטרפו", "הצטרפה").replace("רצו", "רצה").replace("משלמות", "משלמת");
       host.appendChild(el("div", { "class": "crm-row" + (S.person === p.id ? " open" : ""), role: "row" }, el("label", { "class": "tick" }, box),
         el("button", { type: "button", "class": "crm-name", on: function () { open(p); table(); } }, face(p), el("span", {}, el("strong", { text: p.name }), el("small", { text: p.crm.note ? p.crm.note : (p.track ? TRACK[p.track] + " · " : "") + when(p.joinedAt) }))),
         el("span", { "class": "c-stage", text: stageName }), el("span", { "class": "c-why" }, el("em", { "class": "tag " + HEAT[r[0]][1], text: HEAT[r[0]][0] }), el("small", { text: r[1] })), el("span", { "class": "c-seen", text: p.app ? when(p.app.lastSeen) : "לא ידוע" }), markSelect(p),
@@ -294,7 +294,7 @@
   }
   function exportCsv() { // a leading = + - @ would run as a formula in Excel
     var safe = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var lines = [["שם", "שלב", "מצב", "סיבה", "מסלול", "תחנות", "הצטרפה", "נראתה לאחרונה", "סטטוס", "לחזור ב", "הערה"]].concat(homeRows().map(function (p) { var r = read(p), st = pipe(p); return [p.name, st === "member" ? "מנויה" : PIPE.filter(function (x) { return x[0] === st; })[0][1], HEAT[r[0]][0], r[1], p.track ? TRACK[p.track] : "", p.stations, when(p.joinedAt), p.app ? when(p.app.lastSeen) : "", MARK[p.crm.status], p.crm.followUp || "", p.crm.note]; }));
+    var lines = [["שם", "שלב", "מצב", "סיבה", "מסלול", "תחנות", "הצטרפה", "נראתה לאחרונה", "סטטוס", "לחזור ב", "הערה"]].concat(homeRows().map(function (p) { var r = read(p), st = pipe(p); return [p.name, st === "member" ? "מנויה" : st === "left" ? "עזבה" : PIPE.filter(function (x) { return x[0] === st; })[0][1], HEAT[r[0]][0], r[1], p.track ? TRACK[p.track] : "", p.stations, when(p.joinedAt), p.app ? when(p.app.lastSeen) : "", MARK[p.crm.status], p.crm.followUp || "", p.crm.note]; }));
     var a = el("a", { download: "challenge-" + dayKey() + ".csv", href: URL.createObjectURL(new Blob(["\ufeff" + lines.map(function (l) { return l.map(safe).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" })) }); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
 
