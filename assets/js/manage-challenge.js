@@ -9,7 +9,7 @@
   var START = Date.parse("2026-12-31T22:00:00Z"), DAYS = 28;
 
   var $ = function (id) { return document.getElementById(id); };
-  var S = { data: null, raw: "", view: "map", track: null, skin: null, filter: "all", q: "", person: null, station: null, at: null, metric: "joined", day: null, busy: false, failed: false };
+  var S = { data: null, raw: "", view: "home", track: null, skin: null, filter: "all", q: "", person: null, station: null, at: null, metric: "joined", day: null, busy: false, failed: false, saves: 0, saving: 0 };
   var sb = null, map = null, wide = matchMedia("(min-width: 900px)");
 
   // ── Small helpers ─────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@
   function target(p) { return p.source !== "member" && p.status === "active"; }
   function quiet(p) { return target(p) && !p.runs.length && Date.now() - Math.max(Date.parse(p.joinedAt), START) > 3 * DAY; }
   function unpaid(p) { return p.source !== "member"; }
-  function keyOf(p) { return p.joinedAt + p.name; }
+  function keyOf(p) { return p.id; }
   function stage(p) { return p.conversion === "paid" ? 4 : p.conversion === "trial" ? 3 : p.stations >= 6 ? 2 : good(p) ? 1 : 0; }
   var STAGE = ["הצטרפו", "רצו", "חצי דרך", "בניסיון", "משלמות"];
 
@@ -75,11 +75,12 @@
 
   // ── Moving around ─────────────────────────────────────────────────────────
   var ICON = {
+    home: "M4 11.500 12 5l8 6.500V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z",
     map: "M3 18c4 0 3-6 7-6s3 6 7 6 4-3 4-3M6 9a3 3 0 1 1 6 0c0 2-3 5-3 5S6 11 6 9Z", journey: "M4 5h5v5H4zM15 14h5v5h-5zM9 7.500h4a3 3 0 0 1 3 3V14",
     people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14.500c2 .8 3 2.800 3 5.500", pace: "M4 5h16l-6.500 7.500V19l-3-1.500v-5z",
     sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19", moon: "M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z", out: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9"
   };
-  var VIEW = { map: "מפה", journey: "מסע", people: "משתתפות", pace: "משפך" };
+  var VIEW = { home: "ראשי", map: "מפה", journey: "מסע", people: "משתתפות", pace: "משפך" };
   function icon(k) { var s = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); s.appendChild(svg("path", { d: ICON[k] })); return s; }
   function dark() { return document.documentElement.dataset.theme === "dark"; }
   function setTheme(d) { document.documentElement.dataset.theme = d ? "dark" : "light"; document.querySelector("meta[name=theme-color]").content = d ? "#12160F" : "#E9ECE6"; if (map) map.theme(d); }
@@ -102,7 +103,7 @@
     var rail = clear($("rail"));
     Object.keys(VIEW).forEach(function (k) {
       var b = el("button", { type: "button", "aria-current": String(S.view === k), "aria-label": VIEW[k], on: function () { go(k); } }, icon(k), el("span", { text: VIEW[k] }));
-      if (k === "map" && need) b.appendChild(el("em", { text: need, "aria-hidden": "true" })); rail.appendChild(b);
+      if (k === "home" && need) b.appendChild(el("em", { text: need, "aria-hidden": "true" })); rail.appendChild(b);
     });
     rail.appendChild(el("hr"));
     rail.appendChild(el("button", { type: "button", "aria-label": dark() ? "מצב בהיר" : "מצב כהה", on: function () { var v = !dark(); setTheme(v); try { localStorage.setItem("2act-manage-theme", v ? "dark" : "light"); } catch (e) { /* private mode */ } frame(); } }, icon(dark() ? "sun" : "moon"), el("span", { text: dark() ? "מצב בהיר" : "מצב כהה" })));
@@ -156,13 +157,13 @@
   function face(p) { return el("span", { "class": "face d-" + skin(p), "aria-hidden": "true", text: p.name === "בלי שם" ? "?" : p.name.charAt(0) }); }
   function tagOf(p) { return p.conversion === "paid" ? ["משלמת", "gold"] : p.conversion === "trial" ? ["בניסיון", "gold"] : p.status === "left" ? ["עזבה", ""] : p.status !== "active" ? ["נפסלה", "warn"] : p.runs.length && !good(p) ? ["לא נספרה", "warn"] : p.stations ? [p.stations + " מתוך 12", "good"] : ["בזינוק", ""]; }
   function row(p, sub, noTag) { var t = tagOf(p); return el("button", { type: "button", "class": "row", on: function () { open(p); } }, face(p), el("span", {}, el("strong", { text: p.name }), el("small", { text: sub || TRACK[p.track] + " · " + when(p.joinedAt) })), noTag ? null : el("span", { "class": "tag " + t[1], text: t[0] })); }
-  var panelSig = "";
+  var panelSig = "", panelWho = "";
   function panel() {
-    var body = $("panel-body"), p = S.person && S.data.people.filter(function (x) { return keyOf(x) === S.person; })[0], sig = JSON.stringify([S.person, S.station, S.at, S.track, S.raw.length, S.raw, dark(), wide.matches]);
-    $("panel").classList.toggle("open", !!p || S.station !== null); if (sig === panelSig) return; panelSig = sig; body.scrollTop = 0;
+    var body = $("panel-body"), p = S.person && everyone().filter(function (x) { return keyOf(x) === S.person; })[0], sig = JSON.stringify([S.person, S.station, S.at, S.track, S.raw.length, S.raw, dark(), wide.matches]);
+    $("panel").classList.toggle("open", !!p || S.station !== null); if (sig === panelSig) return; panelSig = sig; var who = S.person + "|" + S.station, sameCard = who === panelWho, top = body.scrollTop; panelWho = who; body.classList.toggle("still", sameCard); setTimeout(function () { body.scrollTop = sameCard ? top : 0; }, 0);
     if (p) put.apply(null, [body].concat(personCard(p))); else if (S.station !== null) put.apply(null, [body].concat(stationCard(S.station))); else put.apply(null, [body].concat(overview()));
   }
-  function backButton() { return el("button", { type: "button", "class": "back", text: "→ חזרה", on: function () { S.person = null; S.station = null; if (map) map.select(null); if (S.view === "map") drawMap(); panel(); snap("peek"); } }); }
+  function backButton() { return el("button", { type: "button", "class": "back", text: "→ חזרה", on: function () { S.person = null; S.station = null; if (map) map.select(null); if (S.view === "map") drawMap(); if (S.view === "home") table(); panel(); snap("peek"); } }); }
   function overview() {
     var need = needs(), ul = el("ul", { "class": "need" }), events = [];
     need.forEach(function (x) { ul.appendChild(el("li", {}, el("button", { type: "button", on: function () { show(x[0]); } }, el("b", { text: x[1] }), el("span", { text: x[2] }), el("span", { "class": "arrow", "aria-hidden": "true", text: "←" })))); });
@@ -178,7 +179,13 @@
     if (!here.length) list.appendChild(el("p", { "class": "muted", text: "אף אחת לא נמצאת כאן." }));
     return [backButton(), el("h2", { text: n === 0 ? "מחכות בזינוק" : n === 12 ? "סיימו את המסלול" : "השלימו " + n + " תחנות" }), el("p", { "class": "muted", text: (here.length === 1 ? "משתתפת אחת" : here.length + " משתתפות") + (S.at === null ? "" : " בסוף יום " + S.at) }), list];
   }
+  function activity(p) {
+    var a = p.app, acts = el("dl", { "class": "facts" });
+    (a ? [["נראתה לאחרונה", when(a.lastSeen)], ["ימים פעילים", a.activeDays], ["ראתה הצעת מנוי", a.offers ? a.offers + " פעמים" : "עוד לא"], ["התחילה רכישה", a.purchaseStarts ? a.purchaseStarts + " פעמים" : "לא"], a.submitFails ? ["שליחת ריצה נכשלה", a.submitFails + " פעמים"] : null, a.crashes ? ["תקלות אצלה", a.crashes] : null, a.underAge ? ["נחסמה בגיל", a.underAge + " פעמים"] : null] : []).forEach(function (x) { if (x) acts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
+    return a ? acts : el("p", { "class": "muted gap", text: "פוסטהוג לא רואה אותה, אז אין נתוני שימוש." });
+  }
   function personCard(p) {
+    if (p.lead) return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: "נרשמה לאפליקציה, לא באתגר" }))), crmCard(p), el("p", { "class": "muted gap", text: "נרשמה " + when(p.joinedAt) + (p.onboarded ? "" : " ולא סיימה את השאלון") }), activity(p)];
     var dots = el("div", { "class": "dots", role: "img", "aria-label": p.stations + " תחנות מתוך 12" }); for (var i = 0; i < 12; i++) dots.appendChild(el("i", { "class": i < p.stations ? "on" : "" }));
     var facts = el("dl", { "class": "facts" });
     [["מסלול", TRACK[p.track]], ["הצטרפה", when(p.joinedAt)], ["מנוי", { trial: "בניסיון", paid: "משלמת", none: "אין", unknown: "לא נבדק", member: "היתה מנויה" }[p.conversion]], ["התראות", p.push ? "טלפון רשום" : "אין טלפון רשום"], p.prizeBlocked ? ["פרס", "לא זכאית"] : null, p.minor ? ["גיל", "מתחת ל-18"] : null].forEach(function (x) { if (x) facts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
@@ -187,9 +194,7 @@
       runs.appendChild(el("div", { "class": "run" }, el("strong", { text: (r.station ? "תחנה " + r.station : "ריצה") + (r.km == null ? "" : " · " + r.km + " ק״מ") }), el("span", { "class": "tag " + v[1], text: v[0] }), el("p", { text: [when(r.at), r.min == null ? "" : r.min + " דקות", r.outdoor ? "בחוץ" : "הליכון"].filter(Boolean).join(" · ") }), why.length ? el("p", { text: "למה: " + why.join(", ") }) : null, r.flagged ? el("p", { text: "מסומנת לבדיקה ידנית" }) : null));
     });
     if (!p.runs.length) runs.appendChild(el("p", { "class": "muted", text: "עוד לא שלחה ריצה." }));
-    var a = p.app, acts = el("dl", { "class": "facts" });
-    (a ? [["נראתה לאחרונה", when(a.lastSeen)], ["ימים פעילים", a.activeDays], ["ראתה הצעת מנוי", a.offers ? a.offers + " פעמים" : "עוד לא"], ["התחילה רכישה", a.purchaseStarts ? a.purchaseStarts + " פעמים" : "לא"], a.submitFails ? ["שליחת ריצה נכשלה", a.submitFails + " פעמים"] : null, a.crashes ? ["תקלות אצלה", a.crashes] : null, a.underAge ? ["נחסמה בגיל", a.underAge + " פעמים"] : null] : []).forEach(function (x) { if (x) acts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
-    return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: origin(p) + (p.status === "left" ? " · עזבה" : "") }))), dots, el("p", { "class": "muted", text: p.stations + " מתוך 12 תחנות, " + p.outdoor + " בחוץ" }), facts, el("h2", { text: "באפליקציה" }), a ? acts : el("p", { "class": "muted gap", text: "פוסטהוג לא רואה אותה, אז אין נתוני שימוש." }), el("h2", { text: "ריצות" }), runs];
+    return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: origin(p) + (p.status === "left" ? " · עזבה" : "") }))), crmCard(p), dots, el("p", { "class": "muted", text: p.stations + " מתוך 12 תחנות, " + p.outdoor + " בחוץ" }), facts, el("h2", { text: "באפליקציה" }), activity(p), el("h2", { text: "ריצות" }), runs];
   }
 
   // ── The sheet on a phone: follows the finger, lands where the flick goes ──
@@ -206,6 +211,115 @@
     if (S.view !== "map" && best === "peek") { S.person = null; S.station = null; panel(); return; } snap(best);
   }
   $("grip").addEventListener("pointerup", drop); $("grip").addEventListener("pointercancel", drop);
+
+  // ── Home: everyone in one table, with the founder's own marks ─────────────
+  var MARK = { "new": "חדשה", watch: "במעקב", contacted: "פניתי", replied: "ענתה", done: "טופלה", skip: "לא רלוונטית" };
+  var PIPE = [["lead", "נרשמו בלבד"], ["joined", "הצטרפו"], ["ran", "רצו"], ["half", "חצי דרך"], ["trial", "בניסיון"], ["paid", "משלמות"]];
+  var HEAT = { hot: ["חמה", "warn"], risk: ["בסיכון", "gold"], warm: ["פעילה", "good"], fresh: ["חדשה", ""], won: ["לקוחה", "good"], gone: ["עזבה", ""] };
+  var H = { stage: null, heat: null, mark: null, due: false, q: "", sort: "heat", sel: {}, shown: 60 };
+  // A sign-up who did not join is shown with the same fields as a participant.
+  function everyone() {
+    return S.data.people.concat((S.data.leads || []).map(function (l) { return { id: l.id, crm: l.crm, name: l.name, track: null, source: "lead", newAccount: true, status: "lead", joinedAt: l.signedUpAt, minor: false, stations: 0, outdoor: 0, push: l.push, prizeBlocked: false, conversion: l.conversion, onboarded: l.onboarded, app: l.app, runs: [], lead: true }; }));
+  }
+  function pipe(p) { return p.source === "member" ? "member" : p.conversion === "paid" ? "paid" : p.conversion === "trial" ? "trial" : p.lead ? "lead" : ["joined", "ran", "half"][Math.min(2, stage(p))]; }
+  function read(p) { // how she is doing, and why, in words
+    var a = p.app, ago = a ? (Date.now() - Date.parse(a.lastSeen)) / DAY : null;
+    if (p.source === "member" || bought(p)) return ["won", p.conversion === "trial" ? "בניסיון, שווה ללוות אותה עד סופו" : "מנויה פעילה"];
+    if (p.status === "left") return ["gone", "עזבה את האתגר"];
+    if (a && a.purchaseStarts) return ["hot", "התחילה רכישה ולא סיימה"];
+    if (a && a.offerTaps) return ["hot", "לחצה על ההצעה " + times(a.offerTaps)];
+    if (a && a.offers > 1) return ["hot", "ראתה את ההצעה " + times(a.offers)];
+    if (p.runs.length && !good(p)) return ["risk", "הריצה שלה לא נספרה"];
+    if (quiet(p)) return ["risk", "שלושה ימים בלי ריצה"];
+    if (ago !== null && ago > 2) return ["risk", "לא נכנסה " + Math.floor(ago) + " ימים"];
+    if (good(p)) return ["warm", "רצה, " + p.stations + " מתוך 12"];
+    if (p.lead) return ["fresh", p.onboarded ? "סיימה הרשמה, לא הצטרפה לאתגר" : "התחילה להירשם ועצרה"];
+    return ["fresh", "מחכה לריצה הראשונה"];
+  }
+  function times(n) { return n === 1 ? "פעם אחת" : n === 2 ? "פעמיים" : n + " פעמים"; }
+  function dayKey(t) { return fDay.format(t || Date.now()); }
+  function due(p) { return !!p.crm.followUp && p.crm.followUp <= dayKey() && p.crm.status !== "done" && p.crm.status !== "skip"; }
+  function pool() { return everyone().filter(function (p) { return !S.track || p.track === S.track; }); }
+  function homeRows() {
+    var rank = { hot: 0, risk: 1, warm: 2, fresh: 3, won: 4, gone: 5 };
+    return pool().filter(function (p) { return (!H.stage || pipe(p) === H.stage) && (!H.heat || read(p)[0] === H.heat) && (!H.mark || p.crm.status === H.mark) && (!H.due || due(p)) && (!H.q || p.name.indexOf(H.q) !== -1 || p.crm.note.indexOf(H.q) !== -1); })
+      .sort(function (a, b) {
+        if (H.sort === "seen") return (b.app ? b.app.lastSeen : "").localeCompare(a.app ? a.app.lastSeen : "");
+        if (H.sort === "joined") return b.joinedAt.localeCompare(a.joinedAt);
+        if (H.sort === "name") return a.name.localeCompare(b.name, "he");
+        return (due(b) - due(a)) || rank[read(a)[0]] - rank[read(b)[0]] || b.joinedAt.localeCompare(a.joinedAt);
+      });
+  }
+  function opt(value, text, now) { var o = el("option", { value: value, text: text }); if (value === now) o.selected = true; return o; }
+  function pickOne(label, list, now, cb) { var s = el("select", { "aria-label": label, "class": "pick" + (now ? " on" : "") }, opt("", label, now || "")); Object.keys(list).forEach(function (k) { s.appendChild(opt(k, [].concat(list[k])[0], now)); }); s.addEventListener("change", function () { cb(s.value || null); }); return s; }
+  function markSelect(p) { var s = el("select", { "class": "mark m-" + p.crm.status, "aria-label": "סטטוס של " + p.name }); Object.keys(MARK).forEach(function (k) { s.appendChild(opt(k, MARK[k], p.crm.status)); }); s.addEventListener("change", function () { save([p.id], { status: s.value }); }); return s; }
+  function refreshHome() { H.shown = 60; home(); }
+
+  var homeBox = null;
+  function home() {
+    if (!homeBox) {
+      var q = el("input", { type: "search", "class": "search", placeholder: "חיפוש בשם או בהערה", "aria-label": "חיפוש בשם או בהערה", autocomplete: "off" }); q.addEventListener("input", function () { H.q = q.value.trim(); H.shown = 60; table(); });
+      homeBox = { pipe: el("ol", { "class": "pipe" }), quick: el("div", { "class": "quick", role: "group", "aria-label": "סינון מהיר" }), tools: el("div", { "class": "crm-tools" }), bulk: el("div", { "class": "bulk", role: "status" }), list: el("div", { "class": "crm", role: "table", "aria-label": "כל המשתמשות" }), more: el("button", { type: "button", "class": "soft more", text: "להציג עוד", on: function () { H.shown += 60; table(); } }), q: q };
+      put($("v-home"), homeBox.pipe, homeBox.quick, el("section", { "class": "sheet crm-sheet" }, homeBox.tools, homeBox.bulk, homeBox.list, homeBox.more));
+    }
+    var all = pool(), ol = clear(homeBox.pipe), peak = 1; PIPE.forEach(function (x) { peak = Math.max(peak, all.filter(function (p) { return pipe(p) === x[0]; }).length); });
+    PIPE.forEach(function (x) {
+      var here = all.filter(function (p) { return pipe(p) === x[0]; }), hot = here.filter(function (p) { return read(p)[0] === "hot"; }).length, fill = el("i"); fill.style.height = (here.length ? Math.max(6, here.length / peak * 100) : 0) + "%";
+      ol.appendChild(el("li", {}, el("button", { type: "button", "aria-pressed": String(H.stage === x[0]), on: function () { H.stage = H.stage === x[0] ? null : x[0]; refreshHome(); } }, fill, el("b", { text: here.length }), el("span", { text: x[1] }), el("small", { text: hot ? hot + " חמות" : "" }))));
+    });
+    var quick = clear(homeBox.quick), dueN = all.filter(due).length;
+    quick.appendChild(el("button", { type: "button", "class": dueN ? "alarm" : "", "aria-pressed": String(H.due), on: function () { H.due = !H.due; refreshHome(); } }, "לחזור אליהן היום", el("b", { text: dueN })));
+    Object.keys(HEAT).forEach(function (k) { var n = all.filter(function (p) { return read(p)[0] === k; }).length; if (n || H.heat === k) quick.appendChild(el("button", { type: "button", "aria-pressed": String(H.heat === k), on: function () { H.heat = H.heat === k ? null : k; refreshHome(); } }, { hot: "חמות", risk: "בסיכון", warm: "פעילות", fresh: "חדשות", won: "לקוחות", gone: "עזבו" }[k], el("b", { text: n }))); });
+    put(homeBox.tools, homeBox.q, pickOne("כל הסטטוסים", MARK, H.mark, function (v) { H.mark = v; refreshHome(); }), pickOne("קודם מי שדורשת טיפול", { seen: "נראו לאחרונה", joined: "הצטרפו לאחרונה", name: "לפי שם" }, H.sort === "heat" ? null : H.sort, function (v) { H.sort = v || "heat"; refreshHome(); }),
+      (H.stage || H.heat || H.mark || H.due || H.q) ? el("button", { type: "button", "class": "soft", text: "ניקוי סינון", on: function () { H.stage = H.heat = H.mark = null; H.due = false; H.q = homeBox.q.value = ""; refreshHome(); } }) : null,
+      el("button", { type: "button", "class": "soft export", text: "ייצוא לאקסל", on: exportCsv }));
+    table();
+  }
+  function table() {
+    var rows = homeRows(), host = clear(homeBox.list), ids = Object.keys(H.sel).filter(function (k) { return H.sel[k]; });
+    var bulk = clear(homeBox.bulk); bulk.classList.toggle("on", ids.length > 0);
+    bulk.appendChild(el("span", { text: ids.length ? (ids.length === 1 ? "נבחרה 1" : "נבחרו " + ids.length) : rows.length === 1 ? "משתמשת אחת" : rows.length + " משתמשות" }));
+    if (ids.length) { var s = pickOne("לשנות סטטוס", MARK, null, function (v) { if (v) { H.sel = {}; save(ids, { status: v }); } }); bulk.appendChild(s); bulk.appendChild(el("button", { type: "button", "class": "soft", text: "ביטול", on: function () { H.sel = {}; table(); } })); }
+    else if (rows.length && rows.length <= 200) bulk.appendChild(el("button", { type: "button", "class": "soft", text: "לבחור את כולן", on: function () { rows.forEach(function (p) { H.sel[p.id] = true; }); table(); } }));
+    host.appendChild(el("div", { "class": "crm-row crm-head", role: "row" }, el("span"), el("span", { role: "columnheader", text: "משתמשת" }), el("span", { role: "columnheader", text: "שלב" }), el("span", { role: "columnheader", text: "מצב" }), el("span", { role: "columnheader", text: "נראתה" }), el("span", { role: "columnheader", text: "הסטטוס שלך" }), el("span", { role: "columnheader", text: "לחזור ב" })));
+    rows.slice(0, H.shown).forEach(function (p) {
+      var r = read(p), box = el("input", { type: "checkbox", "aria-label": "לבחור את " + p.name }); box.checked = !!H.sel[p.id]; box.addEventListener("change", function () { H.sel[p.id] = box.checked; table(); });
+      var st = pipe(p), stageName = st === "member" ? "מנויה" : PIPE.filter(function (x) { return x[0] === st; })[0][1].replace("נרשמו בלבד", "נרשמה בלבד").replace("הצטרפו", "הצטרפה").replace("רצו", "רצה").replace("משלמות", "משלמת");
+      host.appendChild(el("div", { "class": "crm-row" + (S.person === p.id ? " open" : ""), role: "row" }, el("label", { "class": "tick" }, box),
+        el("button", { type: "button", "class": "crm-name", on: function () { open(p); table(); } }, face(p), el("span", {}, el("strong", { text: p.name }), el("small", { text: p.crm.note ? p.crm.note : (p.track ? TRACK[p.track] + " · " : "") + when(p.joinedAt) }))),
+        el("span", { "class": "c-stage", text: stageName }), el("span", { "class": "c-why" }, el("em", { "class": "tag " + HEAT[r[0]][1], text: HEAT[r[0]][0] }), el("small", { text: r[1] })), el("span", { "class": "c-seen", text: p.app ? when(p.app.lastSeen) : "לא ידוע" }), markSelect(p),
+        el("span", { "class": "c-due" + (due(p) ? " late" : ""), text: p.crm.followUp ? short(p.crm.followUp) : "" })));
+    });
+    if (!rows.length) host.appendChild(el("p", { "class": "empty", text: "אין משתמשות שמתאימות לסינון." })); homeBox.more.hidden = rows.length <= H.shown;
+  }
+  function exportCsv() { // a leading = + - @ would run as a formula in Excel
+    var safe = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var lines = [["שם", "שלב", "מצב", "סיבה", "מסלול", "תחנות", "הצטרפה", "נראתה לאחרונה", "סטטוס", "לחזור ב", "הערה"]].concat(homeRows().map(function (p) { var r = read(p), st = pipe(p); return [p.name, st === "member" ? "מנויה" : PIPE.filter(function (x) { return x[0] === st; })[0][1], HEAT[r[0]][0], r[1], p.track ? TRACK[p.track] : "", p.stations, when(p.joinedAt), p.app ? when(p.app.lastSeen) : "", MARK[p.crm.status], p.crm.followUp || "", p.crm.note]; }));
+    var a = el("a", { download: "challenge-" + dayKey() + ".csv", href: URL.createObjectURL(new Blob(["\ufeff" + lines.map(function (l) { return l.map(safe).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" })) }); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  // Saved at once on the screen, then on the server; if that fails it goes back.
+  var toastTimer = 0;
+  function toast(text, bad, undo) { var t = $("toast"); put(t, el("span", { text: text }), undo ? el("button", { type: "button", text: "ביטול", on: function () { t.hidden = true; undo(); } }) : null); t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, undo ? 7000 : 4000); }
+  function marks(ids) { var out = {}; S.data.people.concat(S.data.leads || []).forEach(function (x) { if (ids.indexOf(x.id) !== -1) out[x.id] = x; }); return out; }
+  function apply(ids, patch) { var m = marks(ids); ids.forEach(function (id) { if (!m[id]) return; var c = m[id].crm = Object.assign({}, m[id].crm); if ("status" in patch) c.status = patch.status; if ("note" in patch) c.note = patch.note; if ("follow_up" in patch) c.followUp = patch.follow_up; }); S.raw = JSON.stringify([S.data.people, S.data.leads, S.data.days, S.data.analytics]); if (S.view === "home") home(); panel(); }
+  async function save(ids, patch, silent) {
+    var m = marks(ids), before = ids.filter(function (id) { return m[id]; }).map(function (id) { return [id, m[id].crm]; }); apply(ids, patch); S.saves++; S.saving++;
+    try {
+      if (sb) {
+        for (var i = 0; i < ids.length; i += 200) { var r = await sb.auth.getSession(), res = await fetch(API + "/functions/v1/challenge-dashboard", { method: "POST", headers: { Authorization: "Bearer " + r.data.session.access_token, apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action: "crm", ids: ids.slice(i, i + 200) }, patch)) }); if (!res.ok) throw new Error("http " + res.status); }
+      }
+      if (!silent) toast("status" in patch ? (ids.length > 1 ? ids.length + " עודכנו: " : "עודכן: ") + MARK[patch.status] : "נשמר", false, "status" in patch ? function () { var by = {}; before.forEach(function (b) { (by[b[1].status] = by[b[1].status] || []).push(b[0]); }); Object.keys(by).forEach(function (k) { save(by[k], { status: k }, true); }); } : null);
+      return true;
+    } catch (e) { before.forEach(function (b) { apply([b[0]], { status: b[1].status, note: b[1].note, follow_up: b[1].followUp }); }); toast("לא נשמר. צריך לנסות שוב.", true); return false; } finally { S.saving--; }
+  }
+  function crmCard(p) {
+    var note = el("textarea", { rows: "3", maxlength: "2000", placeholder: "הערה שרק אתה רואה", "aria-label": "הערה" }); note.value = p.crm.note; note.addEventListener("change", function () { if (note.value.trim() !== p.crm.note) save([p.id], { note: note.value.trim() }); });
+    var day = el("input", { type: "date", "aria-label": "לחזור אליה ב" }); day.value = p.crm.followUp || ""; day.addEventListener("change", function () { save([p.id], { follow_up: day.value || null }); });
+    var quick = el("div", { "class": "days" }); [["היום", 0], ["מחר", 1], ["עוד שבוע", 7]].forEach(function (x) { quick.appendChild(el("button", { type: "button", text: x[0], on: function () { save([p.id], { follow_up: dayKey(Date.now() + x[1] * DAY) }); } })); });
+    if (p.crm.followUp) quick.appendChild(el("button", { type: "button", text: "בלי", on: function () { save([p.id], { follow_up: null }); } }));
+    var r = read(p); return el("section", { "class": "crm-card" }, el("p", { "class": "why" }, el("em", { "class": "tag " + HEAT[r[0]][1], text: HEAT[r[0]][0] }), " " + r[1]), el("label", {}, el("span", { text: "הסטטוס שלך" }), markSelect(p)), el("label", {}, el("span", { text: "לחזור אליה ב" }), day), quick, note);
+  }
 
   // ── Journey: everyone stands in the furthest step she reached ─────────────
   function journey() {
@@ -278,23 +392,26 @@
       split("מי זמינה להתראות", [["טלפון רשום", n(function (p) { return p.push; }), "d-returning"], ["אין טלפון רשום", n(function (p) { return !p.push; }), "d-member"]])].forEach(function (x) { grid.appendChild(x); }); put($("v-pace"), grid);
   }
 
-  function render() { if (!S.data) return; frame(); if (S.view === "map") drawMap(); else if (S.view === "journey") journey(); else if (S.view === "people") peopleView(); else pace(); panel(); }
+  function render() { if (!S.data) return; frame(); if (S.view === "home") home(); else if (S.view === "map") drawMap(); else if (S.view === "journey") journey(); else if (S.view === "people") peopleView(); else pace(); panel(); }
 
   // ── Data and sign-in ──────────────────────────────────────────────────────
   function gate(text, login, swap) { document.body.dataset.stage = "gate"; $("gate-text").textContent = text; $("login").hidden = !login; $("switch").hidden = !swap; }
+  function editing() { var a = document.activeElement; return !!a && $("app").contains(a) && (a.tagName === "SELECT" || a.tagName === "TEXTAREA" || a.type === "date"); }
   function receive(data) {
-    var raw = JSON.stringify([data.people, data.days, data.analytics]), same = raw === S.raw, first = !S.data; S.data = data; S.raw = raw; S.failed = false; document.body.dataset.stage = "app";
+    // Never redraw under his hands: a half-written note would be lost.
+    if (S.data && editing()) { S.data.generatedAt = data.generatedAt; S.failed = false; return; }
+    var raw = JSON.stringify([data.people, data.leads, data.days, data.analytics]), same = raw === S.raw, first = !S.data; S.data = data; S.raw = raw; S.failed = false; document.body.dataset.stage = "app";
     if (same && !first) status(); else render(); if (first) snap("peek");
   }
   async function load() {
-    if (S.busy) return; S.busy = true; status();
+    if (S.busy) return; S.busy = true; status(); var saves = S.saves;
     try {
       var r = await sb.auth.getSession(), session = r.data && r.data.session;
       if (!session) { S.data = null; gate("כניסה לחשבון הניהול בלבד.", true); return; }
       var res = await fetch(API + "/functions/v1/challenge-dashboard", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: KEY } });
       if (res.status === 401) { S.data = null; await sb.auth.signOut({ scope: "local" }); gate("החיבור פג. צריך להיכנס שוב.", true); return; }
       if (res.status === 403) { S.data = null; gate("לחשבון הזה אין גישה. צריך להיכנס עם חשבון הניהול.", false, true); return; }
-      if (!res.ok) throw new Error("http " + res.status); receive(await res.json());
+      if (!res.ok) throw new Error("http " + res.status); var fresh = await res.json(); if (saves === S.saves && !S.saving) receive(fresh); // an answer from before a save would undo it on screen
     } catch (e) { S.failed = true; if (!S.data) gate("לא הצלחתי לטעון את הנתונים. ננסה שוב בעוד דקה.", false); } finally { S.busy = false; status(); }
   }
   async function signOut() { if (sb) await sb.auth.signOut({ scope: "local" }); S.data = null; S.raw = ""; S.person = null; S.station = null; panelSig = ""; gate("כניסה לחשבון הניהול בלבד.", true); }
@@ -306,7 +423,7 @@
   wide.addEventListener("change", function () { panelSig = ""; $("panel").style.transform = ""; frameMap(); render(); snap("peek"); });
 
   // Local design preview with made-up data; never on the real site.
-  if (location.hostname === "localhost") { window.__challengePreview = receive; window.__challengeTheme = setTheme; gate("תצוגה מקומית", true); return; }
+  if (location.hostname === "localhost") { window.__challengePreview = receive; window.__challengeSave = save; window.__challengeTheme = setTheme; gate("תצוגה מקומית", true); return; }
 
   sb = window.supabase.createClient(API, KEY, { auth: { flowType: "pkce", storageKey: "2act-manage" } });
   $("login").addEventListener("click", function () { sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "https://2act-app.com/manage/challenge/", queryParams: { prompt: "select_account" } } }); });

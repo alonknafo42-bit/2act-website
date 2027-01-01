@@ -15,12 +15,12 @@
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Heebo-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/manage-challenge.css?v=1">
+  <link rel="stylesheet" href="/assets/css/manage-challenge.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0" integrity="sha384-PsnFqJ58vyp7buRfuvdS2SrjRdUYinBv6lWwJXx3xQ17hWefo/UkwXowVBT53ubG" crossorigin="anonymous" defer></script>
   <script src="/assets/js/manage-map.js?v=1" defer></script>
-  <script src="/assets/js/manage-challenge.js?v=2" defer></script>
+  <script src="/assets/js/manage-challenge.js?v=3" defer></script>
 </head>
-<body data-stage="gate" data-view="map">
+<body data-stage="gate" data-view="home">
   <section class="gate" id="gate" aria-live="polite">
     <div class="gate-card">
       <img src="/assets/img/logo-mark.webp" width="56" height="56" alt="">
@@ -44,6 +44,7 @@
     </header>
 
     <main class="stage">
+      <section class="view scroll" id="v-home" aria-label="ראשי"></section>
       <section class="view" id="v-map" aria-label="מפת המסלול">
         <canvas id="canvas" role="img" aria-label="מפת המסלול, כל דמות היא משתתפת"></canvas>
         <div id="labels"></div>
@@ -60,6 +61,7 @@
       <button class="grip" id="grip" type="button" aria-label="לפתוח או לסגור את הפירוט"><i></i></button>
       <div class="panel-body" id="panel-body"></div>
     </aside>
+    <div class="toast" id="toast" role="status" hidden></div>
   </div>
 </body>
 </html>
