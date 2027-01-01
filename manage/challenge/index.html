@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>אתגר הריצה, מרכז בקרה · 2Act</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://auth.2act-app.com; base-uri 'none'; form-action 'none'">
+  <!-- The public (anon) key every copy of the app carries. Not a secret: it opens nothing without an admin sign-in. -->
+  <meta name="app-public-key" content="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmbGNneHhoeW5sY3dsYml5dGNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5OTk0MDAsImV4cCI6MjA4ODU3NTQwMH0.btfhUBJfsCV-7W2Z9qSn9VqpUp1XMfQowUt-19vWDmQ">
+  <meta name="theme-color" content="#E9ECE6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="אתגר הריצה">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/Heebo-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/manage-challenge.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0" integrity="sha384-PsnFqJ58vyp7buRfuvdS2SrjRdUYinBv6lWwJXx3xQ17hWefo/UkwXowVBT53ubG" crossorigin="anonymous" defer></script>
+  <script src="/assets/js/manage-map.js?v=1" defer></script>
+  <script src="/assets/js/manage-challenge.js?v=1" defer></script>
+</head>
+<body data-stage="gate" data-view="map">
+  <section class="gate" id="gate" aria-live="polite">
+    <div class="gate-card">
+      <img src="/assets/img/logo-mark.webp" width="56" height="56" alt="">
+      <h1>אתגר הריצה</h1>
+      <p id="gate-text">טוען…</p>
+      <button class="solid" id="login" type="button" hidden>כניסה עם גוגל</button>
+      <button class="soft" id="switch" type="button" hidden>החלפת חשבון</button>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <nav class="rail" id="rail" aria-label="תצוגות"></nav>
+
+    <header class="bar">
+      <div class="title"><h1 id="title"></h1><p id="sentence"></p></div>
+      <div class="figures" id="figures"></div>
+      <div class="tools">
+        <div class="seg" id="track" role="group" aria-label="מסלול"></div>
+        <button class="live" id="refresh" type="button" aria-label="לעדכן עכשיו"><i></i><span id="updated"></span></button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="view" id="v-map" aria-label="מפת המסלול">
+        <canvas id="canvas" role="img" aria-label="מפת המסלול, כל דמות היא משתתפת"></canvas>
+        <div id="labels"></div>
+        <div class="legend" id="legend" role="group" aria-label="מי על המפה"></div>
+        <div class="zoom"><button id="zin" type="button" aria-label="להתקרב">+</button><button id="zout" type="button" aria-label="להתרחק">−</button></div>
+        <div class="time" id="time"></div>
+      </section>
+      <section class="view scroll" id="v-journey" aria-label="מסע"></section>
+      <section class="view scroll" id="v-people" aria-label="משתתפות"></section>
+      <section class="view scroll" id="v-pace" aria-label="קצב"></section>
+    </main>
+
+    <aside class="panel" id="panel" aria-label="פירוט">
+      <button class="grip" id="grip" type="button" aria-label="לפתוח או לסגור את הפירוט"><i></i></button>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
+  </div>
+</body>
+</html>
