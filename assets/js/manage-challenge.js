@@ -181,7 +181,7 @@
   }
   function activity(p) {
     var a = p.app, acts = el("dl", { "class": "facts" });
-    (a ? [["נראתה לאחרונה", when(a.lastSeen)], ["ימים פעילים", a.activeDays], ["ראתה הצעת מנוי", a.offers ? a.offers + " פעמים" : "עוד לא"], ["התחילה רכישה", a.purchaseStarts ? a.purchaseStarts + " פעמים" : "לא"], a.submitFails ? ["שליחת ריצה נכשלה", a.submitFails + " פעמים"] : null, a.crashes ? ["תקלות אצלה", a.crashes] : null, a.underAge ? ["נחסמה בגיל", a.underAge + " פעמים"] : null] : []).forEach(function (x) { if (x) acts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
+    (a ? [["נראתה לאחרונה", when(a.lastSeen)], ["ימים פעילים", a.activeDays], ["ראתה הצעת מנוי", a.offers ? a.offers + " פעמים" : "עוד לא"], ["נשארה לקרוא", a.offerReads ? times(a.offerReads) : "לא"], ["התחילה רכישה", a.purchaseStarts ? a.purchaseStarts + " פעמים" : "לא"], a.submitFails ? ["שליחת ריצה נכשלה", a.submitFails + " פעמים"] : null, a.crashes ? ["תקלות אצלה", a.crashes] : null, a.underAge ? ["נחסמה בגיל", a.underAge + " פעמים"] : null] : []).forEach(function (x) { if (x) acts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
     return a ? acts : el("p", { "class": "muted gap", text: "פוסטהוג לא רואה אותה, אז אין נתוני שימוש." });
   }
   function personCard(p) {
@@ -227,8 +227,7 @@
     if (p.source === "member" || bought(p)) return ["won", p.conversion === "trial" ? "בניסיון, שווה ללוות אותה עד סופו" : "מנויה פעילה"];
     if (p.status === "left") return ["gone", "עזבה את האתגר"];
     if (a && a.purchaseStarts) return ["hot", "התחילה רכישה ולא סיימה"];
-    if (a && a.offerTaps) return ["hot", "לחצה על ההצעה " + times(a.offerTaps)];
-    if (a && a.offers > 1) return ["hot", "ראתה את ההצעה " + times(a.offers)];
+    if (a && a.offerReads) return ["hot", "קראה את ההצעה" + (a.offerReads > 1 ? " " + times(a.offerReads) : "")];
     if (p.runs.length && !good(p)) return ["risk", "הריצה שלה לא נספרה"];
     if (quiet(p)) return ["risk", "שלושה ימים בלי ריצה"];
     if (ago !== null && ago > 2) return ["risk", "לא נכנסה " + Math.floor(ago) + " ימים"];
@@ -374,7 +373,7 @@
     var all = scope().filter(unpaid), n = function (f) { return all.filter(f).length; }, A = S.data.analytics, app = function (k) { return n(function (p) { return (p.app && p.app[k] > 0) || (k !== "runStarts" && bought(p)); }); };
     var out = [];
     if (!A) out.push(el("p", { "class": "calm warnbox wide", text: "פוסטהוג לא ענה. מוצגים רק המספרים של השרת ושל רווניוקאט." }));
-    out.push(funnel("מהאתגר למנוי", "כל מי שהצטרפה בלי מנוי, כולל מי שעזבה. האחוז הוא מהשלב הקודם.", [["הצטרפו לאתגר", all.length, "מהשרת", "all"]].concat(A ? [["ראו הצעת מנוי", app("offers"), "פוסטהוג", "saw"], ["התחילו רכישה", app("purchaseStarts"), "פוסטהוג", "almost"]] : [], [["התחילו מנוי או ניסיון", n(bought), "רווניוקאט", "trial"], ["משלמות", n(function (p) { return p.conversion === "paid"; }), "רווניוקאט", "paid"]])));
+    out.push(funnel("מהאתגר למנוי", "כל מי שהצטרפה בלי מנוי, כולל מי שעזבה. האחוז הוא מהשלב הקודם.", [["הצטרפו לאתגר", all.length, "מהשרת", "all"]].concat(A ? [["ראו הצעת מנוי", app("offers"), "פוסטהוג", "saw"], ["נשארו לקרוא", app("offerReads"), "פוסטהוג", null], ["התחילו רכישה", app("purchaseStarts"), "פוסטהוג", "almost"]] : [], [["התחילו מנוי או ניסיון", n(bought), "רווניוקאט", "trial"], ["משלמות", n(function (p) { return p.conversion === "paid"; }), "רווניוקאט", "paid"]])));
     out.push(funnel("מההצטרפות לגמר", "איפה הן עוצרות בדרך.", [["הצטרפו לאתגר", all.length, "מהשרת", "all"]].concat(A ? [["התחילו ריצה", n(function (p) { return good(p) || p.runs.length || (p.app && p.app.runStarts > 0); }), "פוסטהוג והשרת", null]] : [], [["ריצה שנספרה", n(good), "מהשרת", "ran"], ["שבוע שלם, 3 תחנות", n(function (p) { return p.stations >= 3; }), "מהשרת", null], ["חצי דרך, 6 תחנות", n(function (p) { return p.stations >= 6; }), "מהשרת", null], ["סיימו, 12 תחנות", n(function (p) { return p.stations >= 12; }), "מהשרת", null]])));
     if (A && !S.track) out.push(funnel("מהאפליקציה לאתגר", "כל מי שפתחה את גרסה 1.3.1, גם מנויות. נספר רק לפי פוסטהוג.", [["פתחו את הגרסה החדשה", A.entry.opened, "פוסטהוג", null], ["בחרו מסלול", A.entry.trackPicked, "פוסטהוג", null], ["לחצו להצטרף", A.entry.joinPressed, "פוסטהוג", null], ["הצטרפו, לפי פוסטהוג", A.seen, "פוסטהוג", null]]));
     if (A) out.push(el("p", { "class": "muted wide note", text: "פוסטהוג קלט " + A.seen + " מתוך " + A.of + " ההצטרפויות, אז המספרים שלו נמוכים מהאמת. הצטרפויות, ריצות וכסף באים מהשרת ומרווניוקאט, והם מדויקים." }));
