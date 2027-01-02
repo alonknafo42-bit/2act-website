@@ -77,10 +77,10 @@
   var ICON = {
     home: "M4 11.500 12 5l8 6.500V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z",
     map: "M3 18c4 0 3-6 7-6s3 6 7 6 4-3 4-3M6 9a3 3 0 1 1 6 0c0 2-3 5-3 5S6 11 6 9Z", journey: "M4 5h5v5H4zM15 14h5v5h-5zM9 7.500h4a3 3 0 0 1 3 3V14",
-    people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14.500c2 .8 3 2.800 3 5.500", pace: "M4 5h16l-6.500 7.500V19l-3-1.500v-5z",
+    people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14.500c2 .8 3 2.800 3 5.500", pace: "M4 5h16l-6.500 7.500V19l-3-1.500v-5z", sales: "M3 7h18v11H3zM3 11h18M7 15h3",
     sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19", moon: "M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z", out: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9"
   };
-  var VIEW = { home: "ראשי", map: "מפה", journey: "מסע", people: "משתתפות", pace: "משפך" };
+  var VIEW = { home: "ראשי", sales: "רכישות", map: "מפה", journey: "מסע", people: "משתתפות", pace: "משפך" };
   function icon(k) { var s = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); s.appendChild(svg("path", { d: ICON[k] })); return s; }
   function dark() { return document.documentElement.dataset.theme === "dark"; }
   function setTheme(d) { document.documentElement.dataset.theme = d ? "dark" : "light"; document.querySelector("meta[name=theme-color]").content = d ? "#12160F" : "#E9ECE6"; if (map) map.theme(d); }
@@ -161,6 +161,8 @@
   function panel() {
     var body = $("panel-body"), p = S.person && everyone().filter(function (x) { return keyOf(x) === S.person; })[0], sig = JSON.stringify([S.person, S.station, S.at, S.track, S.raw.length, S.raw, dark(), wide.matches]);
     $("panel").classList.toggle("open", !!p || S.station !== null); if (sig === panelSig) return; panelSig = sig; var who = S.person + "|" + S.station, sameCard = who === panelWho, top = body.scrollTop; panelWho = who; body.classList.toggle("still", sameCard); setTimeout(function () { body.scrollTop = sameCard ? top : 0; }, 0);
+    var only = !p && S.person && sales().filter(function (x) { return x.userId === S.person; });
+    if (only && only.length) { $("panel").classList.add("open"); put.apply(null, [body, backButton(), el("h2", { text: only[0].name }), el("p", { "class": "muted", text: "לא באתגר" })].concat(saleCards(S.person))); return; }
     if (p) put.apply(null, [body].concat(personCard(p))); else if (S.station !== null) put.apply(null, [body].concat(stationCard(S.station))); else put.apply(null, [body].concat(overview()));
   }
   function backButton() { return el("button", { type: "button", "class": "back", text: "→ חזרה", on: function () { S.person = null; S.station = null; if (map) map.select(null); if (S.view === "map") drawMap(); if (S.view === "home") table(); panel(); snap("peek"); } }); }
@@ -185,7 +187,7 @@
     return a ? acts : el("p", { "class": "muted gap", text: "פוסטהוג לא רואה אותה, אז אין נתוני שימוש." });
   }
   function personCard(p) {
-    if (p.lead) return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: "נרשמה לאפליקציה, לא באתגר" }))), crmCard(p), el("p", { "class": "muted gap", text: "נרשמה " + when(p.joinedAt) + (p.onboarded ? "" : " ולא סיימה את השאלון") }), activity(p)];
+    if (p.lead) return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: "נרשמה לאפליקציה, לא באתגר" })))].concat(saleCards(p.id), [crmCard(p), el("p", { "class": "muted gap", text: "נרשמה " + when(p.joinedAt) + (p.onboarded ? "" : " ולא סיימה את השאלון") }), activity(p)]);
     var dots = el("div", { "class": "dots", role: "img", "aria-label": p.stations + " תחנות מתוך 12" }); for (var i = 0; i < 12; i++) dots.appendChild(el("i", { "class": i < p.stations ? "on" : "" }));
     var facts = el("dl", { "class": "facts" });
     [["מסלול", TRACK[p.track]], ["הצטרפה", when(p.joinedAt)], ["מנוי", { trial: "בניסיון", paid: "משלמת", none: "אין", unknown: "לא נבדק", member: "היתה מנויה" }[p.conversion]], ["התראות", p.push ? "טלפון רשום" : "אין טלפון רשום"], p.prizeBlocked ? ["פרס", "לא זכאית"] : null, p.minor ? ["גיל", "מתחת ל-18"] : null].forEach(function (x) { if (x) facts.appendChild(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] }))); });
@@ -194,7 +196,7 @@
       runs.appendChild(el("div", { "class": "run" }, el("strong", { text: (r.station ? "תחנה " + r.station : "ריצה") + (r.km == null ? "" : " · " + r.km + " ק״מ") }), el("span", { "class": "tag " + v[1], text: v[0] }), el("p", { text: [when(r.at), r.min == null ? "" : r.min + " דקות", r.outdoor ? "בחוץ" : "הליכון"].filter(Boolean).join(" · ") }), why.length ? el("p", { text: "למה: " + why.join(", ") }) : null, r.flagged ? el("p", { text: "מסומנת לבדיקה ידנית" }) : null));
     });
     if (!p.runs.length) runs.appendChild(el("p", { "class": "muted", text: "עוד לא שלחה ריצה." }));
-    return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: origin(p) + (p.status === "left" ? " · עזבה" : "") }))), crmCard(p), dots, el("p", { "class": "muted", text: p.stations + " מתוך 12 תחנות, " + p.outdoor + " בחוץ" }), facts, el("h2", { text: "באפליקציה" }), activity(p), el("h2", { text: "ריצות" }), runs];
+    return [backButton(), el("div", { "class": "who" }, face(p), el("div", {}, el("h2", { text: p.name }), el("p", { text: origin(p) + (p.status === "left" ? " · עזבה" : "") })))].concat(saleCards(p.id), [crmCard(p), dots, el("p", { "class": "muted", text: p.stations + " מתוך 12 תחנות, " + p.outdoor + " בחוץ" }), facts, el("h2", { text: "באפליקציה" }), activity(p), el("h2", { text: "ריצות" }), runs]);
   }
 
   // ── The sheet on a phone: follows the finger, lands where the flick goes ──
@@ -301,7 +303,7 @@
   var toastTimer = 0;
   function toast(text, bad, undo) { var t = $("toast"); put(t, el("span", { text: text }), undo ? el("button", { type: "button", text: "ביטול", on: function () { t.hidden = true; undo(); } }) : null); t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, undo ? 7000 : 4000); }
   function marks(ids) { var out = {}; S.data.people.concat(S.data.leads || []).forEach(function (x) { if (ids.indexOf(x.id) !== -1) out[x.id] = x; }); return out; }
-  function apply(ids, patch) { var m = marks(ids); ids.forEach(function (id) { if (!m[id]) return; var c = m[id].crm = Object.assign({}, m[id].crm); if ("status" in patch) c.status = patch.status; if ("note" in patch) c.note = patch.note; if ("follow_up" in patch) c.followUp = patch.follow_up; }); S.raw = JSON.stringify([S.data.people, S.data.leads, S.data.days, S.data.analytics]); if (S.view === "home") home(); panel(); }
+  function apply(ids, patch) { var m = marks(ids); ids.forEach(function (id) { if (!m[id]) return; var c = m[id].crm = Object.assign({}, m[id].crm); if ("status" in patch) c.status = patch.status; if ("note" in patch) c.note = patch.note; if ("follow_up" in patch) c.followUp = patch.follow_up; }); S.raw = JSON.stringify([S.data.people, S.data.leads, S.data.days, S.data.analytics, S.data.sales]); if (S.view === "home") home(); panel(); }
   async function save(ids, patch, silent) {
     var m = marks(ids), before = ids.filter(function (id) { return m[id]; }).map(function (id) { return [id, m[id].crm]; }); apply(ids, patch); S.saves++; S.saving++;
     try {
@@ -391,7 +393,52 @@
       split("מי זמינה להתראות", [["טלפון רשום", n(function (p) { return p.push; }), "d-returning"], ["אין טלפון רשום", n(function (p) { return !p.push; }), "d-member"]])].forEach(function (x) { grid.appendChild(x); }); put($("v-pace"), grid);
   }
 
-  function render() { if (!S.data) return; frame(); if (S.view === "home") home(); else if (S.view === "map") drawMap(); else if (S.view === "journey") journey(); else if (S.view === "people") peopleView(); else pace(); panel(); }
+  // ── Purchases: money in, money on the way, and who ────────────────────────
+  var SALE = { trial: ["בשבוע החינם", "gold"], trial_cancelled: ["ביטלה בשבוע החינם", "warn"], active: ["משלמת", "good"], cancelled: ["ביטלה, פעיל עד הסוף", "warn"], billing: ["החיוב נכשל", "warn"], ended: ["הסתיים", ""], refunded: ["קיבלה החזר", "warn"] };
+  var PLAN = { yearly: "שנתי", monthly: "חודשי" }, saleOnly = null;
+  function money(n, cur) { return n == null ? "סכום לא ידוע" : new Intl.NumberFormat("he-IL", { style: "currency", currency: cur || "ILS", minimumFractionDigits: n % 1 ? 2 : 0 }).format(n); }
+  function sales() { var all = S.data.sales ? S.data.sales.sales : []; if (!S.track) return all; var ids = {}; scope().forEach(function (p) { ids[p.id] = 1; }); return all.filter(function (x) { return ids[x.userId]; }); }
+  function paidOf(x) { return x.payments.filter(function (y) { return !y.refunded; }); }
+  function sums(list) { // one total for each currency, shekels first
+    var by = { ILS: 0 }; list.forEach(function (x) { by[x[1]] = (by[x[1]] || 0) + (x[0] || 0); }); return Object.keys(by).filter(function (c) { return c === "ILS" || by[c]; }).map(function (c) { return money(Math.round(by[c] * 100) / 100, c); }).join(" + ");
+  }
+  function saleName(x) { return PLAN[x.plan] + (x.code ? " בחצי מחיר" : ""); }
+  function dayWord(iso) { var k = fDay.format(new Date(iso)), now = Date.now(); return k === fDay.format(now) ? "היום" : k === fDay.format(now + DAY) ? "מחר" : short(k) + (k.slice(0, 4) === fDay.format(now).slice(0, 4) ? "" : "." + k.slice(0, 4)); }
+  function saleCards(id) {
+    return sales().filter(function (x) { return x.userId === id; }).map(function (x) {
+      var facts = el("dl", { "class": "facts" }), got = paidOf(x);
+      [["שילמה עד עכשיו", sums(got.map(function (y) { return [y.amount, x.currency]; }))], x.next ? ["החיוב הבא", money(x.next.amount, x.currency) + " · " + dayWord(x.next.at)] : ["החיוב הבא", "אין"], ["קנתה", when(x.startedAt)], x.code ? ["קוד", x.code] : null, x.cancelledAt ? ["ביטלה", when(x.cancelledAt)] : null, x.endsAt ? ["הגישה עד", dayWord(x.endsAt)] : null].forEach(function (f) { if (f) facts.appendChild(el("div", {}, el("dt", { text: f[0] }), el("dd", { text: f[1] }))); });
+      return el("section", { "class": "sale-card" }, el("div", { "class": "head" }, el("h2", { text: "מנוי " + saleName(x) }), el("span", { "class": "tag " + SALE[x.state][1], text: SALE[x.state][0] })), facts);
+    });
+  }
+  function saleRow(x, side, sub) {
+    var p = everyone().filter(function (y) { return y.id === x.userId; })[0];
+    return el("button", { type: "button", "class": "row", on: function () { if (x.userId) open(p || { id: x.userId }); } }, p ? face(p) : el("span", { "class": "face d-member", "aria-hidden": "true", text: x.name.charAt(0) }), el("span", {}, el("strong", { text: x.name }), el("small", { text: sub })), side);
+  }
+  function salesView() {
+    var D = S.data.sales, host = $("v-sales"), all = sales(), soon = Date.now() + 30 * DAY;
+    if (!D) { put(host, el("p", { "class": "calm warnbox", text: "נתוני הרכישות עוד לא הגיעו מהשרת." })); return; }
+    var got = [], back = [], charged = 0; all.forEach(function (x) { if (paidOf(x).length) charged++; x.payments.forEach(function (y) { (y.refunded ? back : got).push([y.amount, x.currency]); }); });
+    var next = all.filter(function (x) { return x.next && Date.parse(x.next.at) <= soon; }).sort(function (a, b) { return a.next.at.localeCompare(b.next.at); });
+    var hero = el("section", { "class": "sheet wide purse" },
+      el("div", {}, el("span", { text: "שולם עד עכשיו" }), el("b", { text: sums(got) }), el("small", { text: !charged ? "עוד לא היה חיוב ראשון" : charged === 1 ? "מלקוחה אחת" : "מ-" + charged + " לקוחות" })),
+      el("div", { "class": "due" }, el("span", { text: "צפוי ב-30 הימים הקרובים" }), el("b", { text: sums(next.map(function (x) { return [x.next.amount, x.currency]; })) }), el("small", { text: !next.length ? "אין חיובים בדרך" : next.length === 1 ? "חיוב אחד, אם לא תבטל" : next.length + " חיובים, אם לא יבטלו" })),
+      back.length ? el("div", {}, el("span", { text: "הוחזר" }), el("b", { text: sums(back) }), el("small", { text: "לא נספר בשולם" })) : null);
+    var chips = el("div", { "class": "quick", role: "group", "aria-label": "סינון רכישות" });
+    if (saleOnly && !all.some(function (x) { return x.state === saleOnly; })) saleOnly = null;
+    [[null, "הכול"]].concat(Object.keys(SALE).map(function (k) { return [k, SALE[k][0]]; })).forEach(function (c) { var n = all.filter(function (x) { return !c[0] || x.state === c[0]; }).length; if (n || !c[0]) chips.appendChild(el("button", { type: "button", "aria-pressed": String(saleOnly === c[0]), on: function () { saleOnly = c[0]; salesView(); } }, c[1], el("b", { text: n }))); });
+    var coming = el("section", { "class": "sheet" }, el("h2", { text: "החיובים הבאים" })); next.slice(0, 12).forEach(function (x) { coming.appendChild(saleRow(x, el("span", { "class": "sum" }, el("b", { text: money(x.next.amount, x.currency) })), dayWord(x.next.at) + " · " + saleName(x))); }); if (!next.length) coming.appendChild(el("p", { "class": "empty", text: "אין חיוב צפוי בחודש הקרוב." }));
+    var off = all.filter(function (x) { return x.code; }), steps = (D.offer && !S.track ? [["ראו את ההצעה", D.offer.saw, "פוסטהוג", null], ["לחצו לקנות", D.offer.tapped, "פוסטהוג", null]] : []).concat([["קנו בחצי מחיר", off.length, "רווניוקאט", null], ["כבר חויבו", off.filter(function (x) { return paidOf(x).some(function (y) { return Math.abs(y.amount - (x.plan === "yearly" ? 99.9 : 16.9)) < .01; }); }).length, "רווניוקאט", null]]);
+    var fun = funnel("מבצע חצי מחיר", "כמה ראו, לחצו, קנו וחויבו. פוסטהוג מפספס חלק מהנשים.", steps); fun.classList.remove("wide");
+    var mix = el("section", { "class": "sheet wide" }, el("h2", { text: "מה הן קנו" })), ol = el("div", { "class": "mix" });
+    [["yearly", true], ["yearly", false], ["monthly", true], ["monthly", false]].forEach(function (m) { var here = all.filter(function (x) { return x.plan === m[0] && !!x.code === m[1]; }), sum = []; here.forEach(function (x) { paidOf(x).forEach(function (y) { sum.push([y.amount, x.currency]); }); }); ol.appendChild(el("div", {}, el("span", { text: PLAN[m[0]] + (m[1] ? " בחצי מחיר" : " רגיל") }), el("b", { text: here.length }), el("small", { text: "שולם " + sums(sum) }))); });
+    mix.appendChild(ol);
+    var list = el("section", { "class": "sheet wide" }, el("h2", { text: "כל הרכישות" }), chips), rows = el("div", { "class": "rows" }); all.filter(function (x) { return !saleOnly || x.state === saleOnly; }).forEach(function (x) { rows.appendChild(saleRow(x, el("span", { "class": "sum" }, el("b", { text: sums(paidOf(x).map(function (y) { return [y.amount, x.currency]; })) }), el("em", { "class": "tag " + SALE[x.state][1], text: SALE[x.state][0] })), saleName(x) + " · " + when(x.startedAt))); }); if (!all.length) rows.appendChild(el("p", { "class": "empty", text: "עוד אין רכישות." })); list.appendChild(rows);
+    var notes = ["הסכומים הם מה שהלקוחה משלמת, לפני העמלה של אפל ולפני מע״מ.", "נספרות רכישות מאז ההצטרפות לאתגר או ההרשמה, בלי רכישות בדיקה ומתנות."]; if (!D.history) notes.push("כרגע נשמר רק התשלום האחרון של כל לקוחה."); if (D.unchecked) notes.push("רווניוקאט לא ענה על " + D.unchecked + " נשים, ומוצג עליהן המידע האחרון שידוע.");
+    put(host, el("div", { "class": "grid" }, hero, coming, fun, list, mix, el("p", { "class": "muted wide note", text: notes.join(" ") })));
+  }
+
+  function render() { if (!S.data) return; frame(); if (S.view === "home") home(); else if (S.view === "map") drawMap(); else if (S.view === "journey") journey(); else if (S.view === "people") peopleView(); else if (S.view === "sales") salesView(); else pace(); panel(); }
 
   // ── Data and sign-in ──────────────────────────────────────────────────────
   function gate(text, login, swap) { document.body.dataset.stage = "gate"; $("gate-text").textContent = text; $("login").hidden = !login; $("switch").hidden = !swap; }
@@ -399,7 +446,7 @@
   function receive(data) {
     // Never redraw under his hands: a half-written note would be lost.
     if (S.data && editing()) { S.data.generatedAt = data.generatedAt; S.failed = false; return; }
-    var raw = JSON.stringify([data.people, data.leads, data.days, data.analytics]), same = raw === S.raw, first = !S.data; S.data = data; S.raw = raw; S.failed = false; document.body.dataset.stage = "app";
+    var raw = JSON.stringify([data.people, data.leads, data.days, data.analytics, data.sales]), same = raw === S.raw, first = !S.data; S.data = data; S.raw = raw; S.failed = false; document.body.dataset.stage = "app";
     if (same && !first) status(); else render(); if (first) snap("peek");
   }
   async function load() {
