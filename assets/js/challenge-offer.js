@@ -4,9 +4,9 @@
 (function () {
   "use strict";
   var OFFER = {
-    ready: false,
+    ready: true,
     appId: "6762620137",
-    opensAt: "2027-01-05T00:00:00+02:00",
+    opensAt: "2027-01-02T00:00:00+02:00",
     endsAt: "2027-02-01T00:00:00+02:00", // through 31.1
     yearly: { code: "RUN27YEAR", offer: "99.90", full: "199.90" },
     monthly: { code: "RUN27MONTH", offer: "16.90", full: "34.90" }
